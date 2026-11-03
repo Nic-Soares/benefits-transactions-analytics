@@ -1,0 +1,18 @@
+# Dataset files: downloaded from corporate-benefits-transactions releases
+data/*
+!data/.gitkeep
+
+# Power BI: local settings, model cache and binary exports
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix
+*.pbit
+
+# Web
+node_modules/
+web/dist/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
