@@ -40,7 +40,21 @@ It is `0.x`: a minor version can break the API (ADR-004).
 2. `npm install @nic-soares/material-design-react@<version>`
 3. Check the pages in the browser, in light and dark, not only the tests.
 
-## 5. Upgrade the dataset
+## 5. Upgrade Material Color Utilities or the Power BI theme schema
+
+The themes are generated with Material Color Utilities (ADR-003), and `^0.4.0`
+only accepts `0.4.x`. After an upgrade, `npm run tokens` and review the diff of
+`web/src/theme/tokens.css` and `powerbi/theme.json`: a new version can change
+colors. If it fixes
+[issue #195](https://github.com/material-foundation/material-color-utilities/issues/195)
+(extensionless imports), delete `scripts/resolve-extensionless.ts` and its
+`--import` in the `tokens` script.
+
+The Power BI theme schema is pinned in `scripts/check-powerbi-theme.ts`
+(version, commit URL, SHA-256). To move to a newer one, change the three
+together and run `npm run check:theme`.
+
+## 6. Upgrade the dataset
 
 A new dataset release can change the numbers. What that means for this
 project's version is in `docs/data-contract.md`.
@@ -51,17 +65,17 @@ project's version is in `docs/data-contract.md`.
    the commit; `npm run test:data` must pass.
 3. Refresh the Power BI report and check the same reference values there.
 
-## 6. Upgrade Node.js
+## 7. Upgrade Node.js
 
 Change `.nvmrc` and `engines` in `package.json` together; CI reads `.nvmrc`.
 
-## 7. Verify
+## 8. Verify
 
 ```sh
-npm run check && npm run typecheck && npm test && npm run build
+npm run check && npm run typecheck && npm test && npm run tokens && npm run check:theme && npm run build
 ```
 
-## 8. Commit
+## 9. Commit
 
 `package.json` and `package-lock.json` go in one commit; breaking changes and
 the code they required are described in its body. Add a row to the log below.
@@ -74,3 +88,4 @@ the code they required are described in its body. Add a row to the log below.
 |---|---|---|
 | 2026-12-21 | First toolchain: Node 26, TypeScript 7.1, Vite 8.4, Vitest 5.1, Biome 2.6 | Roadmap `ST-01.1` |
 | 2026-12-21 | Added hyparquet 1.35 and DuckDB CLI 2.0.1 (pinned in `.github/actions/build-data`) | Roadmap `EP-03`; upgrade DuckDB locally and in the action together |
+| 2026-12-21 | Added material-design-react 0.4, Material Color Utilities 0.4.0 and Ajv 8; Power BI theme schema 2.160 | Roadmap `EP-04` |

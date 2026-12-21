@@ -73,7 +73,7 @@ shows up as a diff in the committed reference values.
 
 ## 4. Upgrading the dataset
 
-Follow `docs/runbooks/dependency-upgrades.md` (section 5). What the upgrade
+Follow `docs/runbooks/dependency-upgrades.md` (section 6). What the upgrade
 means for this project's version depends on what someone using the dashboard
 sees, not on the dataset's own version:
 

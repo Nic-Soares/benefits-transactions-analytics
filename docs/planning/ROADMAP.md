@@ -13,7 +13,7 @@
 | `EP-01` Repository setup | ✅ Done 2026-12-21 | this repo (config, `.github/`, `docs/`) and GitHub settings |
 | `EP-02` Dataset access and data contract | ✅ Done 2026-12-21 | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
 | `EP-03` Aggregates and reference values | 🟨 Pipeline done; page aggregates follow `EP-06` | `analytics/`, `.github/workflows/` |
-| `EP-04` Design tokens and themes | ⬜ Not started | `design/tokens/` |
+| `EP-04` Design tokens and themes | ✅ Done 2026-12-21 | `design/tokens/` |
 | `EP-05` `material-design-react` ready to consume | ✅ Done 2026-11-04 (`0.2.0`; latest `0.4.0`) | **`material-design-react`** |
 | `EP-06` Power BI report | ⬜ Not started — content defined later | `powerbi/` |
 | `EP-07` Web app foundation | ⬜ Not started | `web/` |
@@ -217,21 +217,26 @@ and any filter combination adds up.
 
 ### ST-04.1 — Tokens
 
-- [ ] `design/tokens/`: color scheme (light and dark), typography, spacing,
-      shape, chart palette — using Material Design 3 token names
-      (`md.sys.color.*`)
+- [x] `design/tokens/tokens.json`: key colors (generated into light and dark
+      schemes at three contrast levels), typography (IBM Plex Sans and Mono),
+      spacing, chart palette — Material Design 3 token names
+      (`md.sys.color.*`). Shape stays the library's defaults
+- [ ] Sequential and diverging chart ramps, when a page needs them (`EP-08`)
 
 ### ST-04.2 — Web theme
 
-- [ ] `npm run tokens` (added to `package.json` here) writes the CSS
-      variables `material-design-react` reads (`ST-05.3`) and the ones the
-      charts use; the color roles can come from the library's `/color` entry
-      point
+- [x] `npm run tokens` (added to `package.json` here) writes
+      `web/src/theme/tokens.css`: the `--md-sys-*` variables
+      `material-design-react` reads (`ST-05.3`), the typefaces, spacing and
+      chart series; a test keeps every series at 3:1 on its surface
+- [ ] Load the IBM Plex font files in the app (`ST-07.1`)
 
 ### ST-04.3 — Power BI theme
 
-- [ ] Generate `theme.json` (data colors, text classes, visual defaults)
-- [ ] Validate it against Microsoft's published theme schema in CI
+- [x] Generate `powerbi/theme.json` (data colors, text classes, visual
+      defaults), the light scheme
+- [x] Validate it against Microsoft's published theme schema in CI
+      (`npm run check:theme`, schema pinned by commit and SHA-256)
 
 ---
 
