@@ -15,7 +15,7 @@
 | `EP-03` Aggregates and reference values | 🟨 Pipeline done; page aggregates follow `EP-06` | `analytics/`, `.github/workflows/` |
 | `EP-04` Design tokens and themes | ✅ Done 2026-12-21 | `design/tokens/` |
 | `EP-05` `material-design-react` ready to consume | ✅ Done 2026-11-04 (`0.2.0`; latest `0.4.0`) | **`material-design-react`** |
-| `EP-06` Power BI report | ⬜ Not started — content defined later | `powerbi/` |
+| `EP-06` Power BI report | 🟨 Spec done; model and pages next | `powerbi/` |
 | `EP-07` Web app foundation | ⬜ Not started | `web/` |
 | `EP-08` Charts | ⬜ Not started | `web/src/` |
 | `EP-09` Web pages (parity with Power BI) | ⬜ Not started — content follows `EP-06` | `web/src/` |
@@ -328,7 +328,7 @@ repository's backlog, not into this one.
 
 ## EP-06 — Power BI report
 
-**Dependencies:** `EP-02`, `EP-04` (`theme.json`). **Size:** L. **Content defined later.**
+**Dependencies:** `EP-02`, `EP-04` (`theme.json`). **Size:** L.
 
 ### ST-06.1 — Project
 
@@ -336,9 +336,21 @@ repository's backlog, not into this one.
 - [ ] Data path parameter pointing to `data/`
 - [ ] Theme from `EP-04` applied
 
-### ST-06.2 — Model, measures and pages
+### ST-06.2 — Report specification
 
-- [ ] To be defined at the start of this epic
+- [x] `docs/report-spec.md`: seven pages, each one 1280 × 720 screen, the
+      measures and their definitions, the statistical methods and their
+      assumptions, and what each page cannot claim
+
+### ST-06.3 — Model and measures
+
+- [ ] Semantic model in TMDL over the dataset's star schema
+- [ ] The measures of the spec, in DAX, checked against the reference values
+
+### ST-06.4 — Pages
+
+- [ ] Overview, Declines, Proprietary network and brands, Where, When,
+      Credit and balance, Fraud and disputes — as the spec describes them
 
 ---
 
