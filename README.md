@@ -200,8 +200,8 @@ benefits-transactions-analytics/
 ├── .portfolio/          # project card read by the portfolio site
 ├── analytics/           # DuckDB SQL: dataset → aggregates
 ├── data/                # dataset Parquet files (not versioned)
-├── design/tokens/       # design tokens → MUI theme and Power BI theme
-├── docs/                # ADRs, runbooks, data contract
+├── design/tokens/       # design tokens → web CSS variables and Power BI theme
+├── docs/                # ADRs, runbooks, data contract, roadmap
 ├── powerbi/             # Power BI project (PBIP)
 └── web/                 # web dashboard
     ├── public/data/     # aggregates loaded by the browser

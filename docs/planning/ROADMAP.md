@@ -111,16 +111,15 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-01.2 — Documentation
 
-- [ ] ADRs: `001` monorepo with one version, `002` static aggregates with
+- [x] ADRs: `001` monorepo with one version, `002` static aggregates with
       `hyparquet`, `003` design tokens for two themes, `004` own Material
       Design 3 components, `005` hosting and distribution
-- [ ] Runbooks: `releases.md` (parity checklist, tag, `.pbix`),
+- [x] Runbooks: `releases.md` (parity checklist, tag, `.pbix`),
       `local-setup.md` (macOS + Windows for Power BI),
       `dependency-upgrades.md`
-- [ ] `.github/pull_request_template.md`: what changes in the web, in Power BI,
+- [x] `.github/pull_request_template.md`: what changes in the web, in Power BI,
       or both
-- [ ] README: link this roadmap; replace the provisional UI entry with
-      `material-design-react`
+- [x] README: link this roadmap; the UI is `material-design-react` (no MUI)
 
 ### ST-01.3 — GitHub settings
 
