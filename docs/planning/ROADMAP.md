@@ -137,9 +137,11 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-01.4 — CI skeleton
 
-- [ ] `ci.yml`: `npm ci`, Biome, typecheck, Vitest, build — on pull requests
-      and pushes to `main`
-- [ ] `release.yml` skeleton, filled in by `EP-03` and `EP-10`
+- [x] `ci.yml`: `npm ci`, Biome, typecheck, Vitest — on pull requests and
+      pushes to `main`; the build step arrives with the app (`ST-07.1`)
+- [x] `release.yml` skeleton (tag check, Biome, typecheck, Vitest; on a tag
+      `v*` or by hand for an existing tag), filled in by `EP-03`, `ST-07.4`
+      and `EP-10`
 
 ---
 
@@ -323,7 +325,7 @@ repository's backlog, not into this one.
 ### ST-07.1 — App shell
 
 - [ ] Vite + React + TypeScript app in `web/`; the scripts `dev`, `build`,
-      `preview`
+      `preview`, and the build step in `ci.yml`
 - [ ] `material-design-react` installed; theme from `EP-04`
 - [ ] Layout: top app bar, navigation rail/drawer, responsive grid
 
@@ -340,7 +342,8 @@ repository's backlog, not into this one.
 
 ### ST-07.4 — Deploy
 
-- [ ] `release.yml`: build and `wrangler deploy` on tag `v*`
+- [ ] `release.yml`: build and `wrangler deploy` on tag `v*`; `wrangler`
+      as a dev dependency
 - [ ] Cloudflare Web Analytics on
 
 ---

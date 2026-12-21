@@ -1,0 +1,66 @@
+name: Release
+
+# Publishes a version: runs on a signed tag vX.Y.Z pushed to main, or by hand
+# for an existing tag, to put that version back online
+# (docs/runbooks/releases.md). Nothing else publishes: merging to main never
+# does.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to release again (vX.Y.Z)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only this environment holds the Cloudflare token, and it accepts tags
+    # v* only
+    environment: production
+
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # The tag names the version that package.json declares
+      - name: Tag matches package.json
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if [ "$version" != "$TAG" ]; then
+            echo "Tag $TAG doesn't match package.json ($version)"
+            exit 1
+          fi
+
+      - name: Biome
+        run: npx biome ci .
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Tests
+        run: npm test
+
+      # Added by later stories: the dataset and aggregates (EP-03), the web
+      # build and wrangler deploy (ST-07.4), and the GitHub Release with the
+      # changelog section (EP-10)
