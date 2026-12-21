@@ -229,7 +229,7 @@ See the [full roadmap](docs/planning/ROADMAP.md) for epics and stories.
 <!-- LICENSE -->
 ## License
 
-All rights reserved. The dataset is distributed under its own license — see
+Distributed under the MIT License. See [`LICENSE`](LICENSE). The dataset is distributed under its own license — see
 [corporate-benefits-transactions](https://github.com/Nic-Soares/corporate-benefits-transactions).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>

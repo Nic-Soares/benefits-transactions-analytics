@@ -2,7 +2,7 @@
 
 **Repository:** `benefits-transactions-analytics` (Power BI in PBIP — PBIR report + TMDL model — and a React web dashboard over the same data)
 **Related repositories:** [`corporate-benefits-transactions`](https://github.com/Nic-Soares/corporate-benefits-transactions) (the dataset), [`material-design-react`](https://github.com/Nic-Soares/material-design-react) (the Material Design 3 components)
-**Last updated:** 2026-11-03
+**Last updated:** 2026-12-21
 
 ---
 
@@ -10,7 +10,7 @@
 
 | Epic | Status | Where the work lives |
 |---|---|---|
-| `EP-01` Repository setup | ⬜ Not started | this repo (config, `.github/`, `docs/`) and GitHub settings |
+| `EP-01` Repository setup | 🟨 In progress | this repo (config, `.github/`, `docs/`) and GitHub settings |
 | `EP-02` Dataset access and data contract | ⬜ Not started | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
 | `EP-03` Aggregates and reference values | ⬜ Not started | `analytics/`, `.github/workflows/` |
 | `EP-04` Design tokens and themes | ⬜ Not started | `design/tokens/` |
@@ -100,13 +100,15 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-01.1 — Project configuration
 
-- [ ] `package.json` with the scripts `dev`, `build`, `preview`, `test`,
-      `typecheck`, `lint`, `check`, `data`, `aggregates`, `tokens`
-- [ ] `.nvmrc` (26), `tsconfig.json` (strict), `biome.json`
-- [ ] `.gitattributes` (`* text=auto eol=lf`, `*.parquet binary`)
-- [ ] `.gitignore`: add `web/public/data/*`
-- [ ] `wrangler.jsonc`: a static-assets Worker serving `web/dist`
-- [ ] `LICENSE` (MIT), `CHANGELOG.md`
+- [x] `package.json` with the scripts `test`, `typecheck`, `lint`, `check`;
+      each other script arrives with the story that makes it work (`data` in
+      `ST-02.2`, `aggregates` in `ST-03.1`, `tokens` in `ST-04.2`, `dev`,
+      `build` and `preview` in `ST-07.1`)
+- [x] `.nvmrc` (26), `tsconfig.json` (strict), `biome.json`, `vite.config.ts`
+- [x] `.gitattributes` (`* text=auto eol=lf`, `*.parquet binary`)
+- [x] `.gitignore`: add `web/public/data/*`
+- [x] `wrangler.jsonc`: a static-assets Worker serving `web/dist`
+- [x] `LICENSE` (MIT), `CHANGELOG.md`
 
 ### ST-01.2 — Documentation
 
@@ -156,7 +158,7 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 ### ST-02.2 — Download and pin
 
 - [ ] `dataset.version` (`v1.0.0`)
-- [ ] `npm run data`: download that release into `data/` with `gh`
+- [ ] `npm run data` (added to `package.json` here): download that release into `data/` with `gh`
 - [ ] Power BI reads the same `data/` folder through a path parameter
 
 ### ST-02.3 — Data contract
@@ -175,7 +177,7 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 - [ ] `analytics/aggregates.sql`: dataset → `web/public/data/*.parquet`,
       `COMPRESSION snappy`
-- [ ] `npm run aggregates`; check the total size stays small (a few MB)
+- [ ] `npm run aggregates` (added to `package.json` here); check the total size stays small (a few MB)
 
 ### ST-03.2 — Reference values
 
@@ -202,7 +204,7 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-04.2 — Web theme
 
-- [ ] `npm run tokens` writes the CSS variables `material-design-react` reads
+- [ ] `npm run tokens` (added to `package.json` here) writes the CSS variables `material-design-react` reads
       (`ST-05.3`) and the ones the charts use
 
 ### ST-04.3 — Power BI theme
@@ -301,7 +303,8 @@ Interaction (blocks `EP-09`):
 
 ### ST-07.1 — App shell
 
-- [ ] Vite + React + TypeScript app in `web/`
+- [ ] Vite + React + TypeScript app in `web/`; the scripts `dev`, `build`,
+      `preview`
 - [ ] `material-design-react` installed; theme from `EP-04`
 - [ ] Layout: top app bar, navigation rail/drawer, responsive grid
 
