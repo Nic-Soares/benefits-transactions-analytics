@@ -12,7 +12,7 @@
 |---|---|---|
 | `EP-01` Repository setup | ✅ Done 2026-12-21 | this repo (config, `.github/`, `docs/`) and GitHub settings |
 | `EP-02` Dataset access and data contract | ✅ Done 2026-12-21 | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
-| `EP-03` Aggregates and reference values | ⬜ Not started | `analytics/`, `.github/workflows/` |
+| `EP-03` Aggregates and reference values | 🟨 Pipeline done; page aggregates follow `EP-06` | `analytics/`, `.github/workflows/` |
 | `EP-04` Design tokens and themes | ⬜ Not started | `design/tokens/` |
 | `EP-05` `material-design-react` ready to consume | ✅ Done 2026-11-04 (`0.2.0`; latest `0.4.0`) | **`material-design-react`** |
 | `EP-06` Power BI report | ⬜ Not started — content defined later | `powerbi/` |
@@ -180,22 +180,34 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 **Dependencies:** `EP-02`. **Size:** M.
 
+The pages come from `EP-06`, so this epic builds the pipeline and a first
+aggregate; each page adds the aggregates it needs. Aggregates and reference
+values hold counts and sums, never ratios: the pages compute their measures,
+and any filter combination adds up.
+
 ### ST-03.1 — Aggregates
 
-- [ ] `analytics/aggregates.sql`: dataset → `web/public/data/*.parquet`,
-      `COMPRESSION snappy`
-- [ ] `npm run aggregates` (added to `package.json` here); check the total size stays small (a few MB)
+- [x] `analytics/aggregates.sql`: dataset → `web/public/data/*.parquet`,
+      `COMPRESSION snappy`; first aggregate `transactions_monthly` (month,
+      wallet, type, outcome, decline reason, fraud, dispute)
+- [x] `npm run aggregates`; a test checks the total size stays under 5 MB
+- [ ] The aggregates each page needs, as `EP-06` defines them
 
 ### ST-03.2 — Reference values
 
-- [ ] `analytics/reference_values.sql`: the control numbers both front ends
-      must show
-- [ ] A test that compares the web's numbers with them
+- [x] `analytics/reference_values.sql` → `analytics/reference_values/*.json`,
+      committed: transactions by month, type and outcome; declines by reason;
+      fraud and disputes
+- [x] A test (`npm run test:data`) that checks the aggregates add up to them
+- [ ] The reference values each page's measures need, with `EP-06`
 
 ### ST-03.3 — CI
 
-- [ ] CI downloads the pinned dataset with a cache keyed by
-      `dataset.version`, builds the aggregates and runs the reference test
+- [x] `.github/actions/build-data`: the pinned dataset with a cache keyed by
+      `dataset.version`, a pinned DuckDB CLI (checked by SHA-256), the
+      aggregates and reference values — used by `ci.yml` and `release.yml`
+- [x] CI fails if the committed reference values differ from the dataset's,
+      and runs the data tests
 
 ---
 

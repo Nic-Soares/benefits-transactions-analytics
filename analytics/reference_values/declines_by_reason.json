@@ -1,0 +1,23 @@
+[
+	{"decline_reason":"before_accreditation","transactions":786,"amount":84551.49},
+	{"decline_reason":"before_installation","transactions":92,"amount":10291.84},
+	{"decline_reason":"capture_not_supported","transactions":64,"amount":9740.00},
+	{"decline_reason":"card_blocked","transactions":12019,"amount":773331.11},
+	{"decline_reason":"card_cancelled","transactions":6449,"amount":426285.49},
+	{"decline_reason":"card_inactive","transactions":13080,"amount":865628.72},
+	{"decline_reason":"card_wallet_inactive","transactions":9131,"amount":681569.31},
+	{"decline_reason":"cardholder_inactive","transactions":15656,"amount":1100013.81},
+	{"decline_reason":"cardholder_terminated","transactions":9458,"amount":657368.50},
+	{"decline_reason":"daily_limit_exceeded","transactions":69,"amount":36864.65},
+	{"decline_reason":"establishment_inactive","transactions":38339,"amount":2535723.73},
+	{"decline_reason":"establishment_suspended","transactions":8838,"amount":800829.87},
+	{"decline_reason":"establishment_terminated","transactions":5965,"amount":344486.28},
+	{"decline_reason":"insufficient_balance","transactions":335020,"amount":51054166.29},
+	{"decline_reason":"mcc_not_accepted_by_brand","transactions":5556,"amount":260851.20},
+	{"decline_reason":"no_wallet_for_mcc","transactions":14700,"amount":1128203.11},
+	{"decline_reason":"terminal_inactive","transactions":22525,"amount":1531076.16},
+	{"decline_reason":"terminal_maintenance","transactions":17830,"amount":1290104.79},
+	{"decline_reason":"wallet_not_accepted_at_cnae","transactions":138108,"amount":12196839.76},
+	{"decline_reason":"wallet_not_on_card","transactions":377,"amount":70840.00},
+	{"decline_reason":"wrong_pin","transactions":48527,"amount":3174437.63}
+]

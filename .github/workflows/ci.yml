@@ -17,7 +17,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - uses: actions/checkout@v5
@@ -40,6 +40,16 @@ jobs:
       - name: Tests
         run: npm test
 
-      # Added by later stories: the dataset download and aggregates with the
-      # reference test (ST-03.3), the generated themes (EP-04) and the web
+      # Dataset, aggregates and reference values (.github/actions/build-data)
+      - uses: ./.github/actions/build-data
+
+      # The committed reference values must be what the pinned dataset gives
+      - name: Reference values up to date
+        run: git diff --exit-code analytics/reference_values
+
+      # The aggregates add up to the reference values and stay small
+      - name: Data tests
+        run: npm run test:data
+
+      # Added by later stories: the generated themes (EP-04) and the web
       # build (ST-07.1)

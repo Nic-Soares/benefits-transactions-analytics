@@ -34,10 +34,14 @@ npm install
 
 ```sh
 npm run data         # the dataset release pinned in dataset.version → data/
-npm run aggregates   # data/ → web/public/data/*.parquet
+npm run aggregates   # data/ → web/public/data/*.parquet and
+                     # analytics/reference_values/*.json
+npm run test:data    # the aggregates add up to the reference values
 ```
 
-Neither folder is versioned. Run both again after `dataset.version` changes.
+`data/` and `web/public/data/` are not versioned; the reference values are,
+so `git status` shows when they change. Run all three again after
+`dataset.version` changes.
 
 ## 4. Check that everything works
 

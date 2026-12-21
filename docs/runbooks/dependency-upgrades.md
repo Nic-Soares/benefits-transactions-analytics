@@ -46,8 +46,9 @@ A new dataset release can change the numbers. What that means for this
 project's version is in `docs/data-contract.md`.
 
 1. Change `dataset.version`, then `npm run data` and `npm run aggregates`.
-2. Run the reference test; update `analytics/reference_values.sql` if the
-   change is expected, and say why in the commit.
+2. `npm run aggregates` also rewrites `analytics/reference_values/`: review
+   the diff. If the change is expected, commit the new files and say why in
+   the commit; `npm run test:data` must pass.
 3. Refresh the Power BI report and check the same reference values there.
 
 ## 6. Upgrade Node.js
@@ -72,3 +73,4 @@ the code they required are described in its body. Add a row to the log below.
 | Date | Change | Notes |
 |---|---|---|
 | 2026-12-21 | First toolchain: Node 26, TypeScript 7.1, Vite 8.4, Vitest 5.1, Biome 2.6 | Roadmap `ST-01.1` |
+| 2026-12-21 | Added hyparquet 1.35 and DuckDB CLI 2.0.1 (pinned in `.github/actions/build-data`) | Roadmap `EP-03`; upgrade DuckDB locally and in the action together |

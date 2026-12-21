@@ -10,6 +10,7 @@
     "includes": [
       "web/src/**",
       "scripts/**",
+      "analytics/**/*.ts",
       "*.ts",
       "*.json",
       "*.jsonc",
