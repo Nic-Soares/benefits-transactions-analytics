@@ -10,7 +10,7 @@
 
 | Epic | Status | Where the work lives |
 |---|---|---|
-| `EP-01` Repository setup | 🟨 In progress | this repo (config, `.github/`, `docs/`) and GitHub settings |
+| `EP-01` Repository setup | ✅ Done 2026-12-21 | this repo (config, `.github/`, `docs/`) and GitHub settings |
 | `EP-02` Dataset access and data contract | ⬜ Not started | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
 | `EP-03` Aggregates and reference values | ⬜ Not started | `analytics/`, `.github/workflows/` |
 | `EP-04` Design tokens and themes | ⬜ Not started | `design/tokens/` |
@@ -123,17 +123,18 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-01.3 — GitHub settings
 
-- [ ] Visibility public; About (description, website, topics including
-      `portfolio`)
-- [ ] Features: Issues on; Wiki, Projects, Discussions off
-- [ ] Pull requests: squash merge only; delete head branches
-- [ ] Ruleset `main`: require PR, passing CI and signed commits; block force
-      push and deletion
-- [ ] Ruleset for tags `v*`: block deletion and update
-- [ ] Actions: read-only default permissions
-- [ ] Secret `CLOUDFLARE_API_TOKEN`, variable `CLOUDFLARE_ACCOUNT_ID`,
-      environment `production` (tags `v*` only)
-- [ ] Code security: secret scanning and push protection on
+- [x] Visibility public; About (description, topics including `portfolio`);
+      the website is set when the dashboard is online (`EP-10`)
+- [x] Features: Issues on; Wiki, Projects, Discussions off
+- [x] Pull requests: squash merge only; delete head branches
+- [x] Ruleset `main`: require PR, passing CI (`check`) and signed commits;
+      block force push and deletion
+- [x] Ruleset `release tags` (`v*`): block deletion and update
+- [x] Actions: read-only default permissions
+- [x] Environment `production` (tags `v*` only); its secret
+      `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` are added
+      in `ST-07.4`, the first story that deploys
+- [x] Code security: secret scanning and push protection on
 
 ### ST-01.4 — CI skeleton
 
@@ -344,6 +345,8 @@ repository's backlog, not into this one.
 
 - [ ] `release.yml`: build and `wrangler deploy` on tag `v*`; `wrangler`
       as a dev dependency
+- [ ] Secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` in
+      the `production` environment
 - [ ] Cloudflare Web Analytics on
 
 ---
@@ -398,4 +401,5 @@ components. **Size:** L. **Content follows `EP-06`.**
 
 - [ ] `.portfolio/`: `project.json`, `content.{pt,en,es}.json`, hero and
       screenshots of the real web dashboard and `.pbix`
-- [ ] README: web link, `.pbix` download link, images
+- [ ] README: web link, `.pbix` download link, images; the website in the
+      repository's About

@@ -214,7 +214,7 @@ benefits-transactions-analytics/
 ## Roadmap
 
 - [x] Project structure
-- [ ] Repository setup
+- [x] Repository setup
 - [ ] Dataset access and data contract
 - [ ] Aggregates and reference values
 - [ ] Design tokens and themes (web + Power BI)
