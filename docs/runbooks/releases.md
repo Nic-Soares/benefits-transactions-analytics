@@ -24,7 +24,7 @@ Both front ends must agree before the tag. For each page:
 
 - [ ] The page exists in both, with the same name and order
 - [ ] Same measures, same filters, same defaults
-- [ ] The reference values (`analytics/reference_values.sql`) match in Power
+- [ ] The reference values (`analytics/reference_values/`) match in Power
       BI; the web's reference test passes in CI
 - [ ] The Power BI report is refreshed from the dataset version in
       `dataset.version`

@@ -15,5 +15,5 @@
     "noEmit": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["web/src", "scripts", "vite.config.ts"]
+  "include": ["web/src", "scripts", "analytics", "vite.config.ts"]
 }

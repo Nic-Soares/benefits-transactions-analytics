@@ -23,7 +23,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Only this environment holds the Cloudflare token, and it accepts tags
     # v* only
     environment: production
@@ -61,6 +61,14 @@ jobs:
       - name: Tests
         run: npm test
 
-      # Added by later stories: the dataset and aggregates (EP-03), the web
-      # build and wrangler deploy (ST-07.4), and the GitHub Release with the
-      # changelog section (EP-10)
+      # Dataset, aggregates and reference values (.github/actions/build-data)
+      - uses: ./.github/actions/build-data
+
+      - name: Reference values up to date
+        run: git diff --exit-code analytics/reference_values
+
+      - name: Data tests
+        run: npm run test:data
+
+      # Added by later stories: the web build and wrangler deploy (ST-07.4),
+      # and the GitHub Release with the changelog section (EP-10)

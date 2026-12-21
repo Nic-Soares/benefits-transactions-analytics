@@ -1,0 +1,8 @@
+[
+	{"is_fraud":false,"disputed":false,"approved":false,"transactions":687980,"amount":77138010.52},
+	{"is_fraud":false,"disputed":false,"approved":true,"transactions":4968053,"amount":292041179.23},
+	{"is_fraud":false,"disputed":true,"approved":true,"transactions":4902,"amount":287673.85},
+	{"is_fraud":true,"disputed":false,"approved":false,"transactions":14609,"amount":1895193.22},
+	{"is_fraud":true,"disputed":false,"approved":true,"transactions":2078,"amount":168900.93},
+	{"is_fraud":true,"disputed":true,"approved":true,"transactions":12252,"amount":998857.28}
+]

@@ -1,0 +1,39 @@
+name: Build data
+description: >
+  Downloads the dataset pinned in dataset.version and builds the aggregates
+  and reference values with a pinned DuckDB CLI. Needs npm ci first.
+
+runs:
+  using: composite
+  steps:
+    # The dataset (~870 MB): cached by version, and npm run data re-checks
+    # each cached file's SHA-256
+    - name: Cache dataset
+      uses: actions/cache@v4
+      with:
+        path: data
+        key: dataset-${{ hashFiles('dataset.version') }}
+
+    - name: Download dataset
+      shell: bash
+      run: npm run data
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+
+    # Pinned DuckDB CLI, checked against the release's SHA-256
+    - name: Install DuckDB
+      shell: bash
+      run: |
+        curl -fsSL -o duckdb.tar.gz "https://github.com/duckdb/duckdb/releases/download/v${DUCKDB_VERSION}/duckdb-cli-linux-amd64.tar.gz"
+        echo "${DUCKDB_SHA256}  duckdb.tar.gz" | sha256sum -c -
+        mkdir -p "$RUNNER_TEMP/duckdb"
+        tar -xzf duckdb.tar.gz -C "$RUNNER_TEMP/duckdb"
+        rm duckdb.tar.gz
+        echo "$RUNNER_TEMP/duckdb" >> "$GITHUB_PATH"
+      env:
+        DUCKDB_VERSION: 2.0.1
+        DUCKDB_SHA256: b676268be4d39e4e41a904442c9796c9914e645cc085c7505f048f2c992b5eca
+
+    - name: Build aggregates and reference values
+      shell: bash
+      run: npm run aggregates

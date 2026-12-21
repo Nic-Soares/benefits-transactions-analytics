@@ -68,8 +68,8 @@ before it can be pinned.
 The dataset's own quality checks (`quality_report.md`) cover the keys,
 approval, fraud and balance rules, and the export stops when one fails; this
 project does not repeat them. The types and the window are not among those
-checks: the aggregation step (`EP-03`) relies on them and fails if they
-change.
+checks: the aggregation step (`analytics/`) relies on them, and a change
+shows up as a diff in the committed reference values.
 
 ## 4. Upgrading the dataset
 
