@@ -11,7 +11,7 @@
 | Epic | Status | Where the work lives |
 |---|---|---|
 | `EP-01` Repository setup | ✅ Done 2026-12-21 | this repo (config, `.github/`, `docs/`) and GitHub settings |
-| `EP-02` Dataset access and data contract | ⬜ Not started | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
+| `EP-02` Dataset access and data contract | ✅ Done 2026-12-21 | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
 | `EP-03` Aggregates and reference values | ⬜ Not started | `analytics/`, `.github/workflows/` |
 | `EP-04` Design tokens and themes | ⬜ Not started | `design/tokens/` |
 | `EP-05` `material-design-react` ready to consume | ✅ Done 2026-11-04 (`0.2.0`; latest `0.4.0`) | **`material-design-react`** |
@@ -152,21 +152,27 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-02.1 — Dataset release assets *(in `corporate-benefits-transactions`)*
 
-- [ ] Attach the Parquet files, `dataset_metadata.json` and
-      `data_dictionary.md` to release `v1.0.0`
-- [ ] Document in that repo's release runbook that every release carries them
+- [x] Attach the Parquet files, `dataset_metadata.json`,
+      `data_dictionary.md`, `quality_report.md` and the CSV sample to release
+      `v1.0.0`: the files of the Kaggle version. The Parquet files come from
+      the tag's commit (`a356059`); the CSV sample was added to that Kaggle
+      version by a later commit (`f53f944`) and isn't read here
+- [x] Document in that repo's release runbook that every release carries them
 
 ### ST-02.2 — Download and pin
 
-- [ ] `dataset.version` (`v1.0.0`)
-- [ ] `npm run data` (added to `package.json` here): download that release into `data/` with `gh`
-- [ ] Power BI reads the same `data/` folder through a path parameter
+- [x] `dataset.version` (`v1.0.0`)
+- [x] `npm run data`: download that release into `data/` — plain HTTPS from
+      the public release, not `gh`, so it needs no login and runs on Windows;
+      each file checked against GitHub's SHA-256 digest
+- [ ] Power BI reads the same `data/` folder through a path parameter (done
+      in `ST-06.1`, with the PBIP project)
 
 ### ST-02.3 — Data contract
 
-- [ ] `docs/data-contract.md`: dataset version, the tables and columns this
-      project reads, and what a dataset change means for the SemVer of this
-      project
+- [x] `docs/data-contract.md`: dataset version, the tables this project reads
+      (the columns per page follow in `EP-06`), what it relies on, and what a
+      dataset change means for the SemVer of this project
 
 ---
 

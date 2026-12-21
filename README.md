@@ -142,14 +142,13 @@ corporate-benefits-transactions          benefits-transactions-analytics
 
 * [Node.js](https://nodejs.org) — version in `.nvmrc`
 * [DuckDB CLI](https://duckdb.org/docs/installation/)
-* [GitHub CLI](https://cli.github.com) — to download the dataset
 * [Power BI Desktop](https://powerbi.microsoft.com/desktop/) — Windows only,
   needed only to edit the report
 
 On macOS:
 
 ```sh
-brew install node duckdb gh
+brew install node duckdb
 ```
 
 ### Installation
