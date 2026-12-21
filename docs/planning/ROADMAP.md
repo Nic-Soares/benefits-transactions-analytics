@@ -154,8 +154,9 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 - [x] Attach the Parquet files, `dataset_metadata.json`,
       `data_dictionary.md`, `quality_report.md` and the CSV sample to release
-      `v1.0.0`: the files of the Kaggle version, built from the tag's commit
-      (`a356059`)
+      `v1.0.0`: the files of the Kaggle version. The Parquet files come from
+      the tag's commit (`a356059`); the CSV sample was added to that Kaggle
+      version by a later commit (`f53f944`) and isn't read here
 - [x] Document in that repo's release runbook that every release carries them
 
 ### ST-02.2 — Download and pin
