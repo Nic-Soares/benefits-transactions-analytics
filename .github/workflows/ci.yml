@@ -40,6 +40,15 @@ jobs:
       - name: Tests
         run: npm test
 
+      # The committed themes must be what design/tokens/tokens.json gives
+      - name: Generated themes up to date
+        run: |
+          npm run tokens
+          git diff --exit-code web/src/theme/tokens.css powerbi/theme.json
+
+      - name: Power BI theme matches Microsoft's schema
+        run: npm run check:theme
+
       # Dataset, aggregates and reference values (.github/actions/build-data)
       - uses: ./.github/actions/build-data
 
@@ -51,5 +60,4 @@ jobs:
       - name: Data tests
         run: npm run test:data
 
-      # Added by later stories: the generated themes (EP-04) and the web
-      # build (ST-07.1)
+      # Added by a later story: the web build (ST-07.1)
