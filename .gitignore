@@ -8,9 +8,12 @@ data/*
 *.pbix
 *.pbit
 
-# Web
+# Web: aggregates are built from the dataset, not versioned
 node_modules/
 web/dist/
+web/public/data/*
+!web/public/data/.gitkeep
+.wrangler/
 
 # Editors and OS
 .idea/

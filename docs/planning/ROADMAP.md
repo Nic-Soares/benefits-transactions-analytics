@@ -2,7 +2,7 @@
 
 **Repository:** `benefits-transactions-analytics` (Power BI in PBIP — PBIR report + TMDL model — and a React web dashboard over the same data)
 **Related repositories:** [`corporate-benefits-transactions`](https://github.com/Nic-Soares/corporate-benefits-transactions) (the dataset), [`material-design-react`](https://github.com/Nic-Soares/material-design-react) (the Material Design 3 components)
-**Last updated:** 2026-11-03
+**Last updated:** 2026-12-21
 
 ---
 
@@ -10,11 +10,11 @@
 
 | Epic | Status | Where the work lives |
 |---|---|---|
-| `EP-01` Repository setup | ⬜ Not started | this repo (config, `.github/`, `docs/`) and GitHub settings |
+| `EP-01` Repository setup | ✅ Done 2026-12-21 | this repo (config, `.github/`, `docs/`) and GitHub settings |
 | `EP-02` Dataset access and data contract | ⬜ Not started | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
 | `EP-03` Aggregates and reference values | ⬜ Not started | `analytics/`, `.github/workflows/` |
 | `EP-04` Design tokens and themes | ⬜ Not started | `design/tokens/` |
-| `EP-05` `material-design-react` ready to consume | ⬜ Not started | **`material-design-react`** |
+| `EP-05` `material-design-react` ready to consume | ✅ Done 2026-11-04 (`0.2.0`; latest `0.4.0`) | **`material-design-react`** |
 | `EP-06` Power BI report | ⬜ Not started — content defined later | `powerbi/` |
 | `EP-07` Web app foundation | ⬜ Not started | `web/` |
 | `EP-08` Charts | ⬜ Not started | `web/src/` |
@@ -84,11 +84,10 @@ EP-04 Tokens ──────────────────────�
 EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Charts ──► EP-09 Pages ──► EP-10 v1.0.0
 ```
 
-- `EP-05` lives in another repository and can run alongside `EP-01`–`EP-04`.
-  It blocks `EP-07` only for the components the web foundation needs; the rest
-  of its list blocks `EP-09`.
-- `EP-04` must settle the theming contract with `EP-05` (`ST-05.3`) before
-  either generates CSS.
+- `EP-05` lived in another repository and is done: every component `EP-07`
+  and `EP-09` need is published, so it no longer blocks anything.
+- `EP-04` generates values for the theming contract `ST-05.3` documents; the
+  contract itself is settled.
 - `EP-06` and `EP-07`/`EP-08` can run in parallel; `EP-09` waits for the pages
   `EP-06` defines.
 
@@ -100,46 +99,50 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-01.1 — Project configuration
 
-- [ ] `package.json` with the scripts `dev`, `build`, `preview`, `test`,
-      `typecheck`, `lint`, `check`, `data`, `aggregates`, `tokens`
-- [ ] `.nvmrc` (26), `tsconfig.json` (strict), `biome.json`
-- [ ] `.gitattributes` (`* text=auto eol=lf`, `*.parquet binary`)
-- [ ] `.gitignore`: add `web/public/data/*`
-- [ ] `wrangler.jsonc`: a static-assets Worker serving `web/dist`
-- [ ] `LICENSE` (MIT), `CHANGELOG.md`
+- [x] `package.json` with the scripts `test`, `typecheck`, `lint`, `check`;
+      each other script arrives with the story that makes it work (`data` in
+      `ST-02.2`, `aggregates` in `ST-03.1`, `tokens` in `ST-04.2`, `dev`,
+      `build` and `preview` in `ST-07.1`)
+- [x] `.nvmrc` (26), `tsconfig.json` (strict), `biome.json`, `vite.config.ts`
+- [x] `.gitattributes` (`* text=auto eol=lf`, `*.parquet binary`)
+- [x] `.gitignore`: add `web/public/data/*`
+- [x] `wrangler.jsonc`: a static-assets Worker serving `web/dist`
+- [x] `LICENSE` (MIT), `CHANGELOG.md`
 
 ### ST-01.2 — Documentation
 
-- [ ] ADRs: `001` monorepo with one version, `002` static aggregates with
+- [x] ADRs: `001` monorepo with one version, `002` static aggregates with
       `hyparquet`, `003` design tokens for two themes, `004` own Material
       Design 3 components, `005` hosting and distribution
-- [ ] Runbooks: `releases.md` (parity checklist, tag, `.pbix`),
+- [x] Runbooks: `releases.md` (parity checklist, tag, `.pbix`),
       `local-setup.md` (macOS + Windows for Power BI),
       `dependency-upgrades.md`
-- [ ] `.github/pull_request_template.md`: what changes in the web, in Power BI,
+- [x] `.github/pull_request_template.md`: what changes in the web, in Power BI,
       or both
-- [ ] README: link this roadmap; replace the provisional UI entry with
-      `material-design-react`
+- [x] README: link this roadmap; the UI is `material-design-react` (no MUI)
 
 ### ST-01.3 — GitHub settings
 
-- [ ] Visibility public; About (description, website, topics including
-      `portfolio`)
-- [ ] Features: Issues on; Wiki, Projects, Discussions off
-- [ ] Pull requests: squash merge only; delete head branches
-- [ ] Ruleset `main`: require PR, passing CI and signed commits; block force
-      push and deletion
-- [ ] Ruleset for tags `v*`: block deletion and update
-- [ ] Actions: read-only default permissions
-- [ ] Secret `CLOUDFLARE_API_TOKEN`, variable `CLOUDFLARE_ACCOUNT_ID`,
-      environment `production` (tags `v*` only)
-- [ ] Code security: secret scanning and push protection on
+- [x] Visibility public; About (description, topics including `portfolio`);
+      the website is set when the dashboard is online (`EP-10`)
+- [x] Features: Issues on; Wiki, Projects, Discussions off
+- [x] Pull requests: squash merge only; delete head branches
+- [x] Ruleset `main`: require PR, passing CI (`check`) and signed commits;
+      block force push and deletion
+- [x] Ruleset `release tags` (`v*`): block deletion and update
+- [x] Actions: read-only default permissions
+- [x] Environment `production` (tags `v*` only); its secret
+      `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` are added
+      in `ST-07.4`, the first story that deploys
+- [x] Code security: secret scanning and push protection on
 
 ### ST-01.4 — CI skeleton
 
-- [ ] `ci.yml`: `npm ci`, Biome, typecheck, Vitest, build — on pull requests
-      and pushes to `main`
-- [ ] `release.yml` skeleton, filled in by `EP-03` and `EP-10`
+- [x] `ci.yml`: `npm ci`, Biome, typecheck, Vitest — on pull requests and
+      pushes to `main`; the build step arrives with the app (`ST-07.1`)
+- [x] `release.yml` skeleton (tag check, Biome, typecheck, Vitest; on a tag
+      `v*` or by hand for an existing tag), filled in by `EP-03`, `ST-07.4`
+      and `EP-10`
 
 ---
 
@@ -156,7 +159,7 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 ### ST-02.2 — Download and pin
 
 - [ ] `dataset.version` (`v1.0.0`)
-- [ ] `npm run data`: download that release into `data/` with `gh`
+- [ ] `npm run data` (added to `package.json` here): download that release into `data/` with `gh`
 - [ ] Power BI reads the same `data/` folder through a path parameter
 
 ### ST-02.3 — Data contract
@@ -175,7 +178,7 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 - [ ] `analytics/aggregates.sql`: dataset → `web/public/data/*.parquet`,
       `COMPRESSION snappy`
-- [ ] `npm run aggregates`; check the total size stays small (a few MB)
+- [ ] `npm run aggregates` (added to `package.json` here); check the total size stays small (a few MB)
 
 ### ST-03.2 — Reference values
 
@@ -192,7 +195,7 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ## EP-04 — Design tokens and themes
 
-**Dependencies:** `EP-01`; theming contract with `ST-05.3`. **Size:** M.
+**Dependencies:** `EP-01`; the theming contract in `ST-05.3` (settled). **Size:** M.
 
 ### ST-04.1 — Tokens
 
@@ -202,8 +205,10 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ### ST-04.2 — Web theme
 
-- [ ] `npm run tokens` writes the CSS variables `material-design-react` reads
-      (`ST-05.3`) and the ones the charts use
+- [ ] `npm run tokens` (added to `package.json` here) writes the CSS
+      variables `material-design-react` reads (`ST-05.3`) and the ones the
+      charts use; the color roles can come from the library's `/color` entry
+      point
 
 ### ST-04.3 — Power BI theme
 
@@ -214,68 +219,87 @@ EP-05 material-design-react ──► EP-07 Web foundation ──► EP-08 Chart
 
 ## EP-05 — `material-design-react` ready to consume *(in `material-design-react`)*
 
-**Dependencies:** none. **Size:** L. **Blocks:** `EP-07` (foundation
-components), `EP-09` (the rest).
+**Status:** ✅ Done 2026-11-04 (library releases `0.1.0` and `0.2.0`). Latest
+version on npm: `0.4.0`. **Size:** L.
 
-The repository today holds the Turborepo skeleton: `packages/ui` (`@repo/ui`,
-version `0.0.0`) has an empty entry point and no components; the README links
-`CONTRIBUTING.md`, `ARCHITECTURE.md` and `DEPENDENCIES.md`, which don't exist
-yet. Work in progress is local and not pushed.
+The work was planned and done in that repository's own roadmap
+(`docs/planning/ROADMAP.md` there, epics `EP-01` to `EP-08`). This section
+records what this project can rely on; the library's roadmap and changelog
+are the source of truth.
 
 ### ST-05.1 — Baseline
 
-- [ ] Push the local work
-- [ ] README matches the repository; the linked documents exist or the links go
-- [ ] CI: lint, type check, tests, build on every pull request
+- [x] Single package at the root (the Turborepo skeleton was removed), pushed
+- [x] README and the documents it links (`CONTRIBUTING.md`, ADRs, runbooks)
+- [x] CI: lint, type check, tests, build on every pull request; Storybook
+      deployed as the docs site
 
 ### ST-05.2 — A publishable package
 
-- [ ] Rename `@repo/ui` to a scoped public name (e.g. `@nic-soares/material-design-react`)
-- [ ] `exports` with ESM, types and `./styles.css`
-- [ ] `sideEffects: ["*.css"]` so bundlers keep the component styles
-- [ ] React 19 as a peer dependency (already declared)
-- [ ] Version `0.x` while the API settles
+- [x] Published as `@nic-soares/material-design-react`, ESM only
+- [x] `exports`: `.`, `./styles.css` and `./color` (runtime color schemes)
+- [x] `sideEffects: ["**/*.css"]`; React 19 as a peer dependency
+- [x] Version `0.x` while the API settles
 
 ### ST-05.3 — Theming contract
 
-- [ ] Components read Material Design 3 system tokens as CSS variables
-      (`--md-sys-color-*`, `--md-sys-typescale-*`, `--md-sys-shape-*`)
-- [ ] Defaults ship with the library; a consumer overrides them by setting the
-      variables — light and dark schemes, no JavaScript theme provider required
-- [ ] Documented, so `EP-04` can generate the values
+- [x] Components read only Material Design 3 system tokens as CSS variables:
+      `--md-sys-color-*`, `--md-sys-typescale-*`, `--md-sys-shape-*`,
+      `--md-sys-elevation-*`, `--md-sys-state-*`, `--md-sys-motion-*`
+      (library ADR-003)
+- [x] Defaults ship in `styles.css`; a consumer overrides them by setting the
+      same variables, with no JavaScript theme provider
+- [x] Light and dark in one value per color (`light-dark()`), following the
+      system or `data-theme="light" | "dark"`; contrast levels through
+      `data-contrast` or `prefers-contrast: more`
+- [x] `/color` builds every `--md-sys-color-*` role from a source color
+      (`createScheme`, `schemeCss`), as Material Theme Builder does —
+      `EP-04` can use it instead of writing the color roles by hand
+- [x] Fonts come from `--md-ref-typeface-brand` and `--md-ref-typeface-plain`;
+      the library ships no font files
+- Browser floor, set by `light-dark()`: Chrome and Edge 123, Firefox 120,
+  Safari 17.5
 
 ### ST-05.4 — Components for the dashboard
 
-Foundation (blocks `EP-07`):
+Foundation (unblocks `EP-07`):
 
-- [ ] Top app bar
-- [ ] Navigation rail (desktop) and navigation drawer (mobile)
-- [ ] Buttons: filled, outlined, text, icon
-- [ ] Card
-- [ ] Progress indicator (loading)
-- [ ] Divider
+- [x] Top app bar — `TopAppBar`
+- [x] Navigation rail (desktop) and navigation drawer (mobile) —
+      `NavigationRail`, `NavigationDrawer`; items take `href` or a `render`
+      prop for React Router
+- [x] Buttons — `Button`, `IconButton`
+- [x] Card — `Card`
+- [x] Progress indicators — `LinearProgress`, `CircularProgress`, `Skeleton`
+- [x] Divider — `Divider`
 
-Interaction (blocks `EP-09`):
+Interaction (unblocks `EP-09`):
 
-- [ ] Filter chips
-- [ ] Segmented button (period presets)
-- [ ] Menu and select
-- [ ] Date range picker
-- [ ] Tabs
-- [ ] Tooltip
-- [ ] Dialog (help, methodology)
+- [x] Filter chips — `FilterChip`
+- [x] Period presets — `ConnectedButtonGroup`, M3 Expressive's replacement
+      for the segmented button
+- [x] Menu and select — `Menu`, `Select`
+- [x] Date range picker — `DateRangePicker`
+- [x] Tabs — `Tabs`
+- [x] Tooltip — `Tooltip`
+- [x] Dialog (help, methodology) — `Dialog`
 
 ### ST-05.5 — Quality
 
-- [ ] Keyboard navigation, focus states and ARIA roles per component
-- [ ] Unit tests for each component
-- [ ] A docs or playground page per component (`apps/docs`)
+- [x] Keyboard navigation, focus states and ARIA roles per component, checked
+      with Testing Library and axe
+- [x] A Storybook page per component
 
 ### ST-05.6 — Release
 
-- [ ] Changesets (already a dependency) drives versions and the changelog
-- [ ] Publish to npm on release, with provenance
-- [ ] First published version consumed by `EP-07`
+- [x] Changesets drives versions and the changelog
+- [x] Published to npm with provenance (staged from CI, released on a 2FA
+      approval)
+- [ ] `EP-07` installs the latest `0.x` and pins it; upgrades follow
+      `docs/runbooks/dependency-upgrades.md`
+
+Anything the dashboard needs that the library lacks goes to that
+repository's backlog, not into this one.
 
 ---
 
@@ -301,7 +325,8 @@ Interaction (blocks `EP-09`):
 
 ### ST-07.1 — App shell
 
-- [ ] Vite + React + TypeScript app in `web/`
+- [ ] Vite + React + TypeScript app in `web/`; the scripts `dev`, `build`,
+      `preview`, and the build step in `ci.yml`
 - [ ] `material-design-react` installed; theme from `EP-04`
 - [ ] Layout: top app bar, navigation rail/drawer, responsive grid
 
@@ -318,7 +343,10 @@ Interaction (blocks `EP-09`):
 
 ### ST-07.4 — Deploy
 
-- [ ] `release.yml`: build and `wrangler deploy` on tag `v*`
+- [ ] `release.yml`: build and `wrangler deploy` on tag `v*`; `wrangler`
+      as a dev dependency
+- [ ] Secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` in
+      the `production` environment
 - [ ] Cloudflare Web Analytics on
 
 ---
@@ -373,4 +401,5 @@ components. **Size:** L. **Content follows `EP-06`.**
 
 - [ ] `.portfolio/`: `project.json`, `content.{pt,en,es}.json`, hero and
       screenshots of the real web dashboard and `.pbix`
-- [ ] README: web link, `.pbix` download link, images
+- [ ] README: web link, `.pbix` download link, images; the website in the
+      repository's About

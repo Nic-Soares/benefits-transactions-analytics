@@ -1,0 +1,10 @@
+{
+  // A Worker with static assets only: the web dashboard has no backend
+  "name": "benefits-transactions-analytics",
+  "compatibility_date": "2026-12-21",
+  "assets": {
+    "directory": "./web/dist",
+    // React Router handles the routes, so unknown paths get index.html
+    "not_found_handling": "single-page-application"
+  }
+}

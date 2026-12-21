@@ -200,8 +200,8 @@ benefits-transactions-analytics/
 ├── .portfolio/          # project card read by the portfolio site
 ├── analytics/           # DuckDB SQL: dataset → aggregates
 ├── data/                # dataset Parquet files (not versioned)
-├── design/tokens/       # design tokens → MUI theme and Power BI theme
-├── docs/                # ADRs, runbooks, data contract
+├── design/tokens/       # design tokens → web CSS variables and Power BI theme
+├── docs/                # ADRs, runbooks, data contract, roadmap
 ├── powerbi/             # Power BI project (PBIP)
 └── web/                 # web dashboard
     ├── public/data/     # aggregates loaded by the browser
@@ -214,7 +214,7 @@ benefits-transactions-analytics/
 ## Roadmap
 
 - [x] Project structure
-- [ ] Repository setup
+- [x] Repository setup
 - [ ] Dataset access and data contract
 - [ ] Aggregates and reference values
 - [ ] Design tokens and themes (web + Power BI)
@@ -229,7 +229,7 @@ See the [full roadmap](docs/planning/ROADMAP.md) for epics and stories.
 <!-- LICENSE -->
 ## License
 
-All rights reserved. The dataset is distributed under its own license — see
+Distributed under the MIT License. See [`LICENSE`](LICENSE). The dataset is distributed under its own license — see
 [corporate-benefits-transactions](https://github.com/Nic-Soares/corporate-benefits-transactions).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
