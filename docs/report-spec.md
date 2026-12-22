@@ -76,7 +76,7 @@ combination adds up (ADR-002).
 | TPV | total payment volume: amount of approved attempts, gross (`v1.0.0`: R$ 292.3 M) |
 | Reversals | amount of reversals (`v1.0.0`: R$ 1.2 M) |
 | Net spending | TPV − reversals: what left the wallets (`v1.0.0`: R$ 291.1 M) |
-| Median ticket | median amount of approved purchases, with the interquartile range |
+| Median ticket | median amount of approved purchases, with the interquartile range; interpolated from log-spaced amount bins, ten per decade, in both front ends, so they agree to the cent (`v1.0.0`: within 0.6% of the exact median) |
 | Average ticket | TPV ÷ approved; shown beside the median, never alone |
 
 TPV is the headline figure, as issuers report it; reversals and net spending
@@ -109,7 +109,7 @@ families would gain a fourth if a dataset version adds them.
 | Credited | monthly credits to wallets (`fact_balance_movements`, `credit`), including the pro-rata first credit and the year-end extra (`v1.0.0`: R$ 372.7 M) |
 | Credit used | net spending ÷ credited, per wallet and month |
 | Propensity to spend | slope of a wallet-month's spending on its credit: reais spent per real credited |
-| Days to exhaustion | day of the month by which half, and 90%, of the month's credit is spent, from a survival curve (section 4) |
+| Days to exhaustion | the day by which half of the wallet-months have spent half, or 90%, of their month's credit, from a survival curve (section 4); none when most never do |
 | Balance-driven declines | declines for insufficient balance ÷ attempts |
 
 ### Fraud and disputes
@@ -130,17 +130,17 @@ was tried on the data first; only those that show something real are kept.
 
 | Method | Question it answers | Page | Assumptions and caveats |
 |---|---|---|---|
-| Median, quartiles, IQR, boxplot | What is a typical purchase, and how spread are they? | Where, Overview | Amounts are skewed, so median over mean. From the aggregates' amount bins: an interpolated median, the same in both front ends |
+| Median, quartiles, IQR, boxplot | What is a typical purchase, and how spread are they? | Where, Overview | Amounts are skewed, so median over mean. Interpolated from amount bins in both front ends (section 3) |
 | Histogram | What shape do ticket amounts have? | Where | Log-spaced bins: amounts span R$ 0.10 to R$ 5,000 |
 | Conditional probability | How likely is a decline given a wallet, a capture type or a network? | Declines, Network | Read as rates within a group, not causes |
 | Bayes | Of the fraud, how much is blocked, and of the blocks, how much is fraud? | Fraud | P(declined \| fraud) = 50.5% while P(fraud \| declined) = 2.1%: the two read differently and both are shown |
 | Poisson baseline | Which days had an unusual amount of fraud? | Fraud | Expected count = mean of the previous 28 days; a day is flagged when P(X ≥ observed) < 0.1%. Fraud is over-dispersed (daily mean 79, variance 4,217): it comes in bursts, which is what the flags reveal, so Poisson is the "no attack" baseline, not a model of fraud |
-| Correlation and linear regression | How much of a credit turns into spending, per wallet? | Credit | One point per wallet-month. `v1.0.0`: MEAL spends R$ 0.94 per real credited (r = 0.62), HOME_OFFICE R$ 0.66 (r = 0.24). Association, not cause |
+| Correlation and linear regression | How much of a credit turns into spending, per wallet? | Credit | One point per wallet-month, months with no spending included. `v1.0.0`: MEAL spends R$ 0.86 per real credited (r = 0.50), HOME_OFFICE R$ 0.66 (r = 0.29). Association, not cause |
 | Confidence interval for a proportion (Wilson) | Is a small group's rate different, or is it noise? | Declines, Network | Shown only where a group is small (a wallet in one state, PREMIUM); the large totals are exact (below) |
 | Pareto (80/20) | Which few reasons explain most declines? | Declines | Bars ranked with the cumulative share |
-| Survival curve (Kaplan–Meier) | How long does a month's credit last? | Credit | Months whose credit never reaches the threshold are censored at month end, not dropped: dropping them would bias the days towards early exhaustion |
+| Survival curve (Kaplan–Meier) | How long does a month's credit last? | Credit | Months whose credit never reaches the threshold are censored at month end, not dropped: dropping them gave "half is gone by day 13", while with them MEAL takes until day 15, FOOD day 21, and most EDUCATION, HEALTH and HOME_OFFICE months never spend half. As every censoring falls at month end, the estimate is 1 − events ÷ all wallet-months |
 | Statistical process control (Laney p′-chart) | Is this month's approval rate within normal variation? | Overview | A classic p-chart flags every month: with ~400,000 attempts a month its limits are ±0.16 pp, while months vary from 85.3% to 90.3%. Laney's p′-chart widens the limits by the variation actually seen between months (the moving range of their z-scores) |
-| Concentration (share of TPV in the top fifth of establishments) | Is spending spread out or concentrated? | Where | Over establishments, never naming one |
+| Concentration (share of TPV in the top fifth of establishments) | Is spending spread out or concentrated? | Where | Over establishments, never naming one. Over the whole window: only the wallet filter applies, in both front ends, as one row per establishment for every filter would be too large for the web |
 
 **Population, not sample.** The dataset is every transaction of the simulated
 issuer in the window, so its totals and rates are exact, not estimates:
@@ -214,7 +214,8 @@ question.
   quartiles) | histogram of amounts.
 - TPV by state (ranked bars, 27 states).
 - TPV by establishment category and wallet (ranked bars).
-- Concentration: the share of TPV in the busiest fifth of establishments.
+- Concentration: the share of TPV in the busiest fifth of establishments,
+  over the whole window (only the wallet filter applies).
 - Limits: the state is the establishment's; online purchases have one too,
   though the cardholder may be elsewhere.
 
@@ -236,7 +237,9 @@ question.
 - Credited against net spending, by month and wallet; credit used.
 - Survival curve of the month's credit, one per wallet: the share of
   wallet-months that still have more than half, and more than 10%, of their
-  credit by each day of the month (`v1.0.0`: half is gone around day 13).
+  credit by each day of the month (`v1.0.0`: half of MEAL's months have spent
+  half their credit by day 15, FOOD's by day 21; most EDUCATION, HEALTH and
+  HOME_OFFICE months never do).
 - Propensity to spend by wallet: scatter of spending against credit per
   wallet-month, with the regression line, its slope and r.
 - Balance-driven declines by day of the month (`v1.0.0`: 0.7% of attempts up
