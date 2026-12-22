@@ -12,7 +12,7 @@
 |---|---|---|
 | `EP-01` Repository setup | ✅ Done 2026-12-21 | this repo (config, `.github/`, `docs/`) and GitHub settings |
 | `EP-02` Dataset access and data contract | ✅ Done 2026-12-21 | `corporate-benefits-transactions` (release assets), this repo (`dataset.version`, `docs/data-contract.md`) |
-| `EP-03` Aggregates and reference values | 🟨 Pipeline done; page aggregates follow `EP-06` | `analytics/`, `.github/workflows/` |
+| `EP-03` Aggregates and reference values | ✅ Done 2026-12-21 | `analytics/`, `.github/workflows/` |
 | `EP-04` Design tokens and themes | ✅ Done 2026-12-21 | `design/tokens/` |
 | `EP-05` `material-design-react` ready to consume | ✅ Done 2026-11-04 (`0.2.0`; latest `0.4.0`) | **`material-design-react`** |
 | `EP-06` Power BI report | ⬜ Not started — content defined later | `powerbi/` |
@@ -188,10 +188,13 @@ and any filter combination adds up.
 ### ST-03.1 — Aggregates
 
 - [x] `analytics/aggregates.sql`: dataset → `web/public/data/*.parquet`,
-      `COMPRESSION snappy`; first aggregate `transactions_monthly` (month,
-      wallet, type, outcome, decline reason, fraud, dispute)
+      `COMPRESSION snappy`
 - [x] `npm run aggregates`; a test checks the total size stays under 5 MB
-- [ ] The aggregates each page needs, as `EP-06` defines them
+- [x] The aggregates each page of `docs/report-spec.md` needs, by the
+      global filters (month, wallet, network, segment): transactions, amount
+      bins for the median, states, establishments (wallet filter only),
+      weekday × hour, daily, and credit (sums for the regression, binned
+      scatter, survival counts) — 2.3 MB in all
 
 ### ST-03.2 — Reference values
 
@@ -199,7 +202,9 @@ and any filter combination adds up.
       committed: transactions by month, type and outcome; declines by reason;
       fraud and disputes
 - [x] A test (`npm run test:data`) that checks the aggregates add up to them
-- [ ] The reference values each page's measures need, with `EP-06`
+- [x] The reference values the pages need, computed from the dataset by a
+      separate path: states, median ticket by category, weekday × hour, fraud
+      by day, credit by month and wallet
 
 ### ST-03.3 — CI
 

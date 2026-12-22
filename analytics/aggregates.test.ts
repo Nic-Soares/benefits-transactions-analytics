@@ -1,11 +1,12 @@
-// Checks the web's aggregates against the reference values computed from the
-// full dataset (analytics/reference_values.sql). Needs npm run data and
-// npm run aggregates first; run with npm run test:data.
+// Checks the web's aggregates against the reference values, which are
+// computed from the full dataset by another path (analytics/reference_values.sql).
+// Needs npm run data and npm run aggregates first; run with npm run test:data.
 
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { asyncBufferFromFile, parquetReadObjects } from "hyparquet";
-import { beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { binnedQuantile } from "../web/src/data/binned-quantile.ts";
 
 const AGGREGATES_DIR = "web/public/data";
 const REFERENCE_DIR = "analytics/reference_values";
@@ -13,73 +14,53 @@ const REFERENCE_DIR = "analytics/reference_values";
 // at a few megabytes
 const MAX_TOTAL_BYTES = 5_000_000;
 
-interface TransactionsMonthly {
-  month: string;
-  wallet_id: string | null;
-  transaction_type: string;
-  approved: boolean;
-  decline_reason: string | null;
-  is_fraud: boolean;
-  disputed: boolean;
-  transactions: number;
-  amount: number;
+type Row = Record<string, string | number | boolean | Date | null>;
+
+async function aggregate(name: string): Promise<Row[]> {
+  const file = await asyncBufferFromFile(
+    join(AGGREGATES_DIR, `${name}.parquet`),
+  );
+  return (await parquetReadObjects({ file })) as Row[];
 }
 
-interface Totals {
-  transactions: number;
-  amount: number;
-}
-
-type Reference<K extends string> = Record<K, string | boolean | null> & Totals;
-
-async function readReference<K extends string>(
-  name: string,
-): Promise<Reference<K>[]> {
+async function reference(name: string): Promise<Row[]> {
   const text = await readFile(join(REFERENCE_DIR, `${name}.json`), "utf8");
-  return JSON.parse(text) as Reference<K>[];
+  return JSON.parse(text) as Row[];
 }
 
 // Money in whole cents, so sums of floating-point amounts compare exactly
-const cents = (amount: number) => Math.round(amount * 100);
+const cents = (amount: unknown) => Math.round(Number(amount) * 100);
 
-// Sums the aggregate's rows by the given columns, keyed as the reference is
-function totalsBy<K extends keyof TransactionsMonthly>(
-  rows: TransactionsMonthly[],
-  keys: K[],
-): Map<string, Totals> {
-  const totals = new Map<string, Totals>();
+const keyOf = (row: Row, keys: string[]) =>
+  JSON.stringify(
+    keys.map((k) => {
+      const value = row[k];
+      return value instanceof Date ? value.toISOString().slice(0, 10) : value;
+    }),
+  );
+
+/** Sums the measures of rows by the given columns; money in cents. */
+function sumBy(
+  rows: Row[],
+  keys: string[],
+  measures: string[],
+  money: string[] = [],
+): Map<string, Record<string, number>> {
+  const totals = new Map<string, Record<string, number>>();
   for (const row of rows) {
-    const key = JSON.stringify(keys.map((k) => row[k]));
-    const sum = totals.get(key) ?? { transactions: 0, amount: 0 };
-    sum.transactions += row.transactions;
-    sum.amount += cents(row.amount);
+    const key = keyOf(row, keys);
+    const sum =
+      totals.get(key) ?? Object.fromEntries(measures.map((m) => [m, 0]));
+    for (const m of measures) {
+      sum[m] =
+        (sum[m] ?? 0) + (money.includes(m) ? cents(row[m]) : Number(row[m]));
+    }
     totals.set(key, sum);
   }
   return totals;
 }
 
-function referenceBy<K extends string>(
-  rows: Reference<K>[],
-  keys: K[],
-): Map<string, Totals> {
-  return new Map(
-    rows.map((row) => [
-      JSON.stringify(keys.map((k) => row[k])),
-      { transactions: row.transactions, amount: cents(row.amount) },
-    ]),
-  );
-}
-
-let transactions: TransactionsMonthly[];
-
-beforeAll(async () => {
-  const file = await asyncBufferFromFile(
-    join(AGGREGATES_DIR, "transactions_monthly.parquet"),
-  );
-  transactions = (await parquetReadObjects({
-    file,
-  })) as unknown as TransactionsMonthly[];
-});
+const nonReversal = (row: Row) => row.transaction_type !== "reversal";
 
 describe("dataset", () => {
   it("is the version pinned in dataset.version", async () => {
@@ -89,33 +70,169 @@ describe("dataset", () => {
   });
 });
 
-describe("transactions_monthly matches the reference values", () => {
+describe("transactions", () => {
   it("by month, transaction type and outcome", async () => {
-    const keys = ["month", "transaction_type", "approved"] as const;
-    const reference = await readReference<(typeof keys)[number]>(
-      "transactions_by_month",
-    );
-    expect(totalsBy(transactions, [...keys])).toEqual(
-      referenceBy(reference, [...keys]),
+    const keys = ["month", "transaction_type", "approved"];
+    const measures = ["transactions", "amount"];
+    expect(
+      sumBy(await aggregate("transactions"), keys, measures, ["amount"]),
+    ).toEqual(
+      sumBy(await reference("transactions_by_month"), keys, measures, [
+        "amount",
+      ]),
     );
   });
 
   it("declines by reason", async () => {
-    const keys = ["decline_reason"] as const;
-    const reference =
-      await readReference<(typeof keys)[number]>("declines_by_reason");
-    const declined = transactions.filter((row) => !row.approved);
-    expect(totalsBy(declined, [...keys])).toEqual(
-      referenceBy(reference, [...keys]),
+    const declined = (await aggregate("transactions")).filter(
+      (r) => !r.approved,
+    );
+    const keys = ["decline_reason"];
+    const measures = ["transactions", "amount"];
+    expect(sumBy(declined, keys, measures, ["amount"])).toEqual(
+      sumBy(await reference("declines_by_reason"), keys, measures, ["amount"]),
     );
   });
 
   it("fraud and disputes by outcome", async () => {
-    const keys = ["is_fraud", "disputed", "approved"] as const;
-    const reference = await readReference<(typeof keys)[number]>("fraud");
-    expect(totalsBy(transactions, [...keys])).toEqual(
-      referenceBy(reference, [...keys]),
+    const keys = ["is_fraud", "disputed", "approved"];
+    const measures = ["transactions", "amount"];
+    expect(
+      sumBy(await aggregate("transactions"), keys, measures, ["amount"]),
+    ).toEqual(sumBy(await reference("fraud"), keys, measures, ["amount"]));
+  });
+});
+
+describe("where", () => {
+  it("approved volume by state", async () => {
+    const keys = ["state"];
+    const measures = ["transactions", "amount"];
+    expect(
+      sumBy(await aggregate("by_state"), keys, measures, ["amount"]),
+    ).toEqual(sumBy(await reference("by_state"), keys, measures, ["amount"]));
+  });
+
+  it("median ticket by category, interpolated from the amount bins", async () => {
+    const bins = await aggregate("ticket_bins");
+    for (const { category, median_amount } of await reference(
+      "median_ticket",
+    )) {
+      const median = binnedQuantile(
+        bins
+          .filter((b) => b.category === category)
+          .map((b) => ({
+            bin: Number(b.amount_bin),
+            count: Number(b.transactions),
+          })),
+        0.5,
+      );
+      expect(cents(median), String(category)).toBe(cents(median_amount));
+    }
+  });
+
+  it("the amount bins hold every approved purchase", async () => {
+    const purchases = (await reference("transactions_by_month")).filter(
+      (r) => r.transaction_type === "purchase" && r.approved,
     );
+    const keys = ["month"];
+    const measures = ["transactions", "amount"];
+    expect(
+      sumBy(await aggregate("ticket_bins"), keys, measures, ["amount"]),
+    ).toEqual(sumBy(purchases, keys, measures, ["amount"]));
+  });
+
+  it("the establishments hold all the approved volume", async () => {
+    const [byEstablishment, byState] = await Promise.all([
+      aggregate("by_establishment"),
+      reference("by_state"),
+    ]);
+    const total = (rows: Row[]) =>
+      rows.reduce((s, r) => s + cents(r.amount), 0);
+    expect(total(byEstablishment)).toBe(total(byState));
+  });
+});
+
+describe("when", () => {
+  it("attempts by weekday and hour", async () => {
+    const keys = ["weekday", "hour"];
+    expect(sumBy(await aggregate("by_hour"), keys, ["attempts"])).toEqual(
+      sumBy(await reference("by_hour"), keys, ["attempts"]),
+    );
+  });
+
+  it("daily fraud", async () => {
+    const daily = (await aggregate("daily")).filter(
+      (r) => Number(r.fraud_attempts) > 0,
+    );
+    expect(sumBy(daily, ["day"], ["fraud_attempts"])).toEqual(
+      sumBy(await reference("fraud_by_day"), ["day"], ["fraud_attempts"]),
+    );
+  });
+
+  it("daily attempts and approved volume add up to the months", async () => {
+    const daily = (await aggregate("daily")).map((r) => ({
+      ...r,
+      month: (r.day as Date).toISOString().slice(0, 7),
+    }));
+    const months = (await reference("transactions_by_month")).filter(
+      nonReversal,
+    );
+    const attempts = sumBy(months, ["month"], ["transactions"]);
+    const approved = sumBy(
+      months.filter((r) => r.approved),
+      ["month"],
+      ["transactions", "amount"],
+      ["amount"],
+    );
+    const fromDaily = sumBy(
+      daily,
+      ["month"],
+      ["attempts", "approved", "amount"],
+      ["amount"],
+    );
+    for (const [month, totals] of fromDaily) {
+      expect(totals.attempts, month).toBe(attempts.get(month)?.transactions);
+      expect(totals.approved, month).toBe(approved.get(month)?.transactions);
+      expect(totals.amount, month).toBe(approved.get(month)?.amount);
+    }
+  });
+});
+
+describe("credit", () => {
+  it("credited by month and wallet", async () => {
+    const keys = ["month", "wallet_id"];
+    const credited = [
+      ...sumBy(
+        await reference("credit_by_month"),
+        keys,
+        ["credited"],
+        ["credited"],
+      ),
+    ].filter(([, t]) => (t.credited ?? 0) > 0);
+    expect(
+      sumBy(await aggregate("credit"), keys, ["credited"], ["credited"]),
+    ).toEqual(new Map(credited));
+  });
+
+  it("every wallet-month is in the survival counts and the scatter", async () => {
+    const [credit, survival, scatter] = await Promise.all([
+      aggregate("credit"),
+      aggregate("credit_survival"),
+      aggregate("credit_scatter"),
+    ]);
+    const keys = ["month", "wallet_id"];
+    const expected = sumBy(credit, keys, ["wallet_months"]);
+    for (const threshold of ["half", "90"]) {
+      expect(
+        sumBy(
+          survival.filter((r) => r.threshold === threshold),
+          keys,
+          ["wallet_months"],
+        ),
+        threshold,
+      ).toEqual(expected);
+    }
+    expect(sumBy(scatter, keys, ["wallet_months"])).toEqual(expected);
   });
 });
 
