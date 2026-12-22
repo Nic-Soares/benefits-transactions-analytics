@@ -206,6 +206,115 @@ table Transactions
 		formatString: 0.00%
 		displayFolder: Where
 
+	/// Wilson 95% interval for the approval rate, lower bound. Shown where a group is small.
+	measure 'Approval rate lower' = ```
+			VAR N = [Attempts]
+			VAR P = [Approval rate]
+			VAR Z = 1.96
+			RETURN
+			    IF(
+			        N > 0,
+			        (P + Z ^ 2 / (2 * N) - Z * SQRT(P * (1 - P) / N + Z ^ 2 / (4 * N ^ 2))) / (1 + Z ^ 2 / N)
+			    )
+			```
+		formatString: 0.00%
+		displayFolder: Methods
+
+	/// Wilson 95% interval for the approval rate, upper bound.
+	measure 'Approval rate upper' = ```
+			VAR N = [Attempts]
+			VAR P = [Approval rate]
+			VAR Z = 1.96
+			RETURN
+			    IF(
+			        N > 0,
+			        (P + Z ^ 2 / (2 * N) + Z * SQRT(P * (1 - P) / N + Z ^ 2 / (4 * N ^ 2))) / (1 + Z ^ 2 / N)
+			    )
+			```
+		formatString: 0.00%
+		displayFolder: Methods
+
+	/// Laney p′-chart: the approval rate over the months on the chart.
+	measure 'Approval centre line' = CALCULATE([Approval rate], ALLSELECTED(Calendar[Month]))
+		formatString: 0.00%
+		displayFolder: Methods
+
+	/// Laney p′-chart: the spread between months beyond the binomial, as the mean moving range of the months' z-scores ÷ 1.128.
+	measure 'Approval sigma z' = ```
+			VAR Months =
+			    ADDCOLUMNS(
+			        ALLSELECTED(Calendar[Month]),
+			        "@p", [Approval rate],
+			        "@n", [Attempts]
+			    )
+			VAR Center = DIVIDE(SUMX(Months, [@p] * [@n]), SUMX(Months, [@n]))
+			VAR WithZ =
+			    ADDCOLUMNS(Months, "@z", DIVIDE([@p] - Center, SQRT(Center * (1 - Center) / [@n])))
+			VAR Ranges =
+			    ADDCOLUMNS(
+			        WithZ,
+			        "@range",
+			            VAR ThisMonth = Calendar[Month]
+			            VAR PreviousMonth = MAXX(FILTER(WithZ, Calendar[Month] < ThisMonth), Calendar[Month])
+			            VAR PreviousZ = MAXX(FILTER(WithZ, Calendar[Month] = PreviousMonth), [@z])
+			            RETURN IF(NOT ISBLANK(PreviousMonth), ABS([@z] - PreviousZ))
+			    )
+			RETURN
+			    AVERAGEX(FILTER(Ranges, NOT ISBLANK([@range])), [@range]) / 1.128
+			```
+		formatString: 0.00
+		displayFolder: Methods
+
+	/// Laney p′-chart: upper control limit for a month.
+	measure 'Approval upper limit' = ```
+			VAR Center = [Approval centre line]
+			VAR N = [Attempts]
+			RETURN
+			    IF(N > 0, Center + 3 * SQRT(Center * (1 - Center) / N) * [Approval sigma z])
+			```
+		formatString: 0.00%
+		displayFolder: Methods
+
+	/// Laney p′-chart: lower control limit for a month.
+	measure 'Approval lower limit' = ```
+			VAR Center = [Approval centre line]
+			VAR N = [Attempts]
+			RETURN
+			    IF(N > 0, Center - 3 * SQRT(Center * (1 - Center) / N) * [Approval sigma z])
+			```
+		formatString: 0.00%
+		displayFolder: Methods
+
+	/// Poisson baseline: mean daily fraudulent attempts over the previous 28 days.
+	measure 'Fraud expected' = ```
+			VAR Today = MAX(Calendar[Date])
+			RETURN
+			    DIVIDE(
+			        CALCULATE([Fraud attempts], REMOVEFILTERS(Calendar), DATESBETWEEN(Calendar[Date], Today - 28, Today - 1)),
+			        28
+			    )
+			```
+		formatString: 0.0
+		displayFolder: Methods
+
+	/// P(X ≥ observed) for a day under the Poisson baseline; blank for the first 28 days of the window.
+	measure 'Fraud day p-value' = ```
+			VAR Observed = [Fraud attempts]
+			VAR Expected = [Fraud expected]
+			RETURN
+			    IF(
+			        HASONEVALUE(Calendar[Date]) && Expected > 0 && MAX(Calendar[Date]) - 28 >= CALCULATE(MIN(Calendar[Date]), REMOVEFILTERS(Calendar)),
+			        IF(Observed = 0, 1, 1 - POISSON.DIST(Observed - 1, Expected, TRUE()))
+			    )
+			```
+		formatString: 0.0000
+		displayFolder: Methods
+
+	/// 1 when the day is improbable under the Poisson baseline (p < 0.1%).
+	measure 'Anomalous fraud day' = IF(NOT ISBLANK([Fraud day p-value]) && [Fraud day p-value] < 0.001, 1, 0)
+		formatString: 0
+		displayFolder: Methods
+
 	column company_id
 		dataType: string
 		summarizeBy: none

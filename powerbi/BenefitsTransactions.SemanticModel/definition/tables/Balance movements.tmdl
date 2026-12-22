@@ -19,6 +19,52 @@ table 'Balance movements'
 		formatString: 0.00%
 		displayFolder: Credit
 
+	/// Slope of a wallet-month's spending on its credit: reais spent per real credited. Months with no spending included.
+	measure 'Propensity to spend' = ```
+			VAR WalletMonths =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Balance movements', 'Balance movements'[card_wallet_id], Calendar[Month]),
+			            "@x", [Credited],
+			            "@y", [Wallet spending]
+			        ),
+			        [@x] > 0
+			    )
+			VAR N = COUNTROWS(WalletMonths)
+			VAR SumX = SUMX(WalletMonths, [@x])
+			VAR SumY = SUMX(WalletMonths, [@y])
+			VAR SumXX = SUMX(WalletMonths, [@x] * [@x])
+			VAR SumYY = SUMX(WalletMonths, [@y] * [@y])
+			VAR SumXY = SUMX(WalletMonths, [@x] * [@y])
+			RETURN
+			    DIVIDE(N * SumXY - SumX * SumY, N * SumXX - SumX * SumX)
+			```
+		formatString: 0.00
+		displayFolder: Credit
+
+	/// Pearson r between a wallet-month's credit and its spending.
+	measure 'Credit-spending correlation' = ```
+			VAR WalletMonths =
+			    FILTER(
+			        ADDCOLUMNS(
+			            SUMMARIZE('Balance movements', 'Balance movements'[card_wallet_id], Calendar[Month]),
+			            "@x", [Credited],
+			            "@y", [Wallet spending]
+			        ),
+			        [@x] > 0
+			    )
+			VAR N = COUNTROWS(WalletMonths)
+			VAR SumX = SUMX(WalletMonths, [@x])
+			VAR SumY = SUMX(WalletMonths, [@y])
+			VAR SumXX = SUMX(WalletMonths, [@x] * [@x])
+			VAR SumYY = SUMX(WalletMonths, [@y] * [@y])
+			VAR SumXY = SUMX(WalletMonths, [@x] * [@y])
+			RETURN
+			    DIVIDE(N * SumXY - SumX * SumY, SQRT((N * SumXX - SumX * SumX) * (N * SumYY - SumY * SumY)))
+			```
+		formatString: 0.00
+		displayFolder: Credit
+
 	column card_wallet_id
 		dataType: string
 		summarizeBy: none

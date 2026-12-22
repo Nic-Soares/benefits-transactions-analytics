@@ -1,0 +1,69 @@
+/// How long a month's credit lasts: wallet-months by the day half, and 90%, of the credit was spent (day 0 = never).
+/// Imported from web/public/data/credit_survival.parquet (npm run aggregates), the file the web reads, so both draw the same curve (ADR-002).
+table 'Credit survival'
+
+	/// Share of wallet-months that have not yet spent the threshold by the day on the axis: 1 − events up to that day ÷ all wallet-months (Kaplan–Meier, censoring at month end).
+	measure 'Credit still left' = ```
+			-- Month and segment are text here, not keys: the period and segment filters reach the table through TREATAS
+			VAR Day = MAX('Credit survival'[day])
+			VAR Filtered =
+			    CALCULATETABLE(
+			        'Credit survival',
+			        REMOVEFILTERS('Credit survival'[day]),
+			        TREATAS(VALUES(Calendar[Month]), 'Credit survival'[month]),
+			        TREATAS(VALUES(Companies[segment]), 'Credit survival'[segment])
+			    )
+			VAR Total = SUMX(Filtered, 'Credit survival'[wallet_months])
+			VAR Spent = SUMX(FILTER(Filtered, 'Credit survival'[day] > 0 && 'Credit survival'[day] <= Day), 'Credit survival'[wallet_months])
+			RETURN
+			    IF(Day > 0, 1 - DIVIDE(Spent, Total))
+			```
+		formatString: 0.0%
+		displayFolder: Methods
+
+	column month
+		dataType: string
+		summarizeBy: none
+		sourceColumn: month
+
+	column wallet_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: wallet_id
+		isHidden
+
+	column modality_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modality_id
+		isHidden
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+		isHidden
+
+	column threshold
+		dataType: string
+		summarizeBy: none
+		sourceColumn: threshold
+
+	column day
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: day
+
+	column wallet_months
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: wallet_months
+
+	partition 'Credit survival' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(RepoPath & "web\public\data\credit_survival.parquet"))
+				in
+				    Source
+

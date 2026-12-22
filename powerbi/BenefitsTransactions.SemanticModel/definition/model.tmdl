@@ -19,4 +19,5 @@ ref table Cards
 ref table Cardholders
 ref table 'Decline families'
 ref table 'Response codes'
+ref table 'Credit survival'
 

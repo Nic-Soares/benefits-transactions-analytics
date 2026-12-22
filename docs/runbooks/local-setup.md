@@ -66,9 +66,11 @@ The semantic model is versioned as TMDL in
 the [.NET SDK](https://dotnet.microsoft.com/download)) checks that it parses.
 The report pages are built in Power BI Desktop.
 
-1. Install [Power BI Desktop](https://powerbi.microsoft.com/desktop/) and
-   Node.js (`winget install OpenJS.NodeJS.LTS`), clone the repository and run
-   `npm install` and `npm run data`.
+1. Install [Power BI Desktop](https://powerbi.microsoft.com/desktop/),
+   Node.js and the DuckDB CLI (`winget install OpenJS.NodeJS.LTS DuckDB.cli`),
+   clone the repository and run `npm install`, `npm run data` and
+   `npm run aggregates` (the credit survival table is read from the
+   aggregates, ADR-002).
 2. In Power BI Desktop, under **Options › Preview features**, turn on the
    Power BI Project (`.pbip`) save option, the TMDL model format and the PBIR
    report format, if they are still listed there.

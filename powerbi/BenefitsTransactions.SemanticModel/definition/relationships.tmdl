@@ -50,3 +50,11 @@ relationship b5627718-4f68-5a35-9860-b5ee066a0bac
 	fromColumn: Cardholders.company_id
 	toColumn: Companies.id
 
+relationship 289eb0c4-dbc6-5182-9726-38a396fdb010
+	fromColumn: 'Credit survival'.wallet_id
+	toColumn: Wallets.id
+
+relationship 993cae64-c405-5304-92c3-12afdac800c5
+	fromColumn: 'Credit survival'.modality_id
+	toColumn: Networks.id
+
