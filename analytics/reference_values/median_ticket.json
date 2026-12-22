@@ -1,0 +1,12 @@
+[
+	{"category":"digital_services","median_amount":46.44},
+	{"category":"education","median_amount":70.16},
+	{"category":"food_retail","median_amount":21.71},
+	{"category":"fuel","median_amount":106.04},
+	{"category":"health","median_amount":41.67},
+	{"category":"home_office","median_amount":103.25},
+	{"category":"restaurant","median_amount":34.36},
+	{"category":"retail","median_amount":64.24},
+	{"category":"ride_hailing","median_amount":19.22},
+	{"category":"supermarket","median_amount":56.44}
+]
