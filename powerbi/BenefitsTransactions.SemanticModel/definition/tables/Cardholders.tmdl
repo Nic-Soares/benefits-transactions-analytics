@@ -1,0 +1,24 @@
+/// Links a card to its employer.
+table Cardholders
+
+	column id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id
+		isHidden
+
+	column company_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: company_id
+		isHidden
+
+	partition Cardholders = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "dim_cardholders.parquet")),
+				    Kept = Table.SelectColumns(Source, {"id", "company_id"})
+				in
+				    Kept
+

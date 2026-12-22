@@ -18,6 +18,7 @@
     "aggregates": "duckdb -no-agent -f analytics/aggregates.sql && duckdb -no-agent -f analytics/reference_values.sql",
     "tokens": "node --import ./scripts/resolve-extensionless.ts scripts/generate-tokens.ts",
     "check:theme": "node scripts/check-powerbi-theme.ts",
+    "check:model": "dotnet run --project tools/tmdl-check -- powerbi/BenefitsTransactions.SemanticModel/definition",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:data": "vitest run --config analytics/vitest.config.ts",

@@ -1,0 +1,30 @@
+/// Links balance movements to their network and employer.
+table Cards
+
+	column id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id
+		isHidden
+
+	column cardholder_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: cardholder_id
+		isHidden
+
+	column modality_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modality_id
+		isHidden
+
+	partition Cards = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "dim_cards.parquet")),
+				    Kept = Table.SelectColumns(Source, {"id", "cardholder_id", "modality_id"})
+				in
+				    Kept
+

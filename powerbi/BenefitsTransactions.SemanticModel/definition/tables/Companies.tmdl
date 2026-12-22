@@ -1,0 +1,27 @@
+/// Employers; their segment is a global filter.
+table Companies
+
+	column id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+
+	partition Companies = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "dim_companies.parquet")),
+				    Kept = Table.SelectColumns(Source, {"id", "segment", "state"})
+				in
+				    Kept
+

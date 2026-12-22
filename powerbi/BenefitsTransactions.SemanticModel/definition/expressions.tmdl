@@ -1,0 +1,11 @@
+/// Root of this repository on the machine running Power BI Desktop, ending in a backslash.
+/// The dataset is read from its data folder (npm run data) and the decline families from analytics.
+expression RepoPath = "C:\Users\me\benefits-transactions-analytics\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+
+	annotation PBI_ResultType = Text
+
+/// The dataset release pinned in dataset.version, downloaded by npm run data.
+expression DataPath = RepoPath & "data\"
+
+	annotation PBI_ResultType = Text
+

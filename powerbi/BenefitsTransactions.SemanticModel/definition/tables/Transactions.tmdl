@@ -1,0 +1,317 @@
+/// Every attempt to pay or withdraw, and every reversal, with the issuer's answer.
+table Transactions
+
+	/// Purchases and withdrawals. Reversals undo an approved purchase and are not attempts.
+	measure 'Attempts' = CALCULATE(COUNTROWS(Transactions), Transactions[transaction_type] <> "reversal")
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Attempts with response code 00.
+	measure 'Approved' = CALCULATE([Attempts], Transactions[approved] = TRUE())
+		formatString: #,0
+		displayFolder: Volume
+
+	/// Total payment volume: amount of approved attempts, gross.
+	measure 'TPV' = CALCULATE(SUM(Transactions[amount]), Transactions[transaction_type] <> "reversal", Transactions[approved] = TRUE())
+		formatString: "R$" #,0.00
+		displayFolder: Volume
+
+	/// Amount of reversals.
+	measure 'Reversals' = CALCULATE(SUM(Transactions[amount]), Transactions[transaction_type] = "reversal")
+		formatString: "R$" #,0.00
+		displayFolder: Volume
+
+	/// TPV minus reversals: what left the wallets.
+	measure 'Net spending' = [TPV] - [Reversals]
+		formatString: "R$" #,0.00
+		displayFolder: Volume
+
+	/// TPV divided by approved attempts; shown beside the median, never alone.
+	measure 'Average ticket' = DIVIDE([TPV], [Approved])
+		formatString: "R$" #,0.00
+		displayFolder: Volume
+
+	/// Median approved purchase, interpolated from log-spaced amount bins (ten per decade), as the web computes it.
+	measure 'Median ticket' = ```
+			VAR Bins =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(Transactions[amount_bin]), "@n", CALCULATE(COUNTROWS(Transactions))),
+			        Transactions[transaction_type] = "purchase",
+			        Transactions[approved] = TRUE()
+			    )
+			VAR Total = SUMX(Bins, [@n])
+			VAR Target = Total * 0.5
+			VAR Running =
+			    ADDCOLUMNS(
+			        Bins,
+			        "@through", VAR ThisBin = Transactions[amount_bin] RETURN SUMX(FILTER(Bins, Transactions[amount_bin] <= ThisBin), [@n])
+			    )
+			VAR Hit = TOPN(1, FILTER(Running, [@through] >= Target && [@n] > 0), Transactions[amount_bin], ASC)
+			VAR HitBin = MAXX(Hit, Transactions[amount_bin])
+			VAR HitCount = MAXX(Hit, [@n])
+			VAR Before = MAXX(Hit, [@through]) - HitCount
+			RETURN
+			    IF(Total > 0, POWER(10, (HitBin + DIVIDE(Target - Before, HitCount)) / 10))
+			```
+		formatString: "R$" #,0.00
+		displayFolder: Volume
+
+	/// First quartile of approved purchases, from the same bins as the median.
+	measure 'Ticket Q1' = ```
+			VAR Bins =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(Transactions[amount_bin]), "@n", CALCULATE(COUNTROWS(Transactions))),
+			        Transactions[transaction_type] = "purchase",
+			        Transactions[approved] = TRUE()
+			    )
+			VAR Total = SUMX(Bins, [@n])
+			VAR Target = Total * 0.25
+			VAR Running =
+			    ADDCOLUMNS(
+			        Bins,
+			        "@through", VAR ThisBin = Transactions[amount_bin] RETURN SUMX(FILTER(Bins, Transactions[amount_bin] <= ThisBin), [@n])
+			    )
+			VAR Hit = TOPN(1, FILTER(Running, [@through] >= Target && [@n] > 0), Transactions[amount_bin], ASC)
+			VAR HitBin = MAXX(Hit, Transactions[amount_bin])
+			VAR HitCount = MAXX(Hit, [@n])
+			VAR Before = MAXX(Hit, [@through]) - HitCount
+			RETURN
+			    IF(Total > 0, POWER(10, (HitBin + DIVIDE(Target - Before, HitCount)) / 10))
+			```
+		formatString: "R$" #,0.00
+		displayFolder: Volume
+
+	/// Third quartile of approved purchases, from the same bins as the median.
+	measure 'Ticket Q3' = ```
+			VAR Bins =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(Transactions[amount_bin]), "@n", CALCULATE(COUNTROWS(Transactions))),
+			        Transactions[transaction_type] = "purchase",
+			        Transactions[approved] = TRUE()
+			    )
+			VAR Total = SUMX(Bins, [@n])
+			VAR Target = Total * 0.75
+			VAR Running =
+			    ADDCOLUMNS(
+			        Bins,
+			        "@through", VAR ThisBin = Transactions[amount_bin] RETURN SUMX(FILTER(Bins, Transactions[amount_bin] <= ThisBin), [@n])
+			    )
+			VAR Hit = TOPN(1, FILTER(Running, [@through] >= Target && [@n] > 0), Transactions[amount_bin], ASC)
+			VAR HitBin = MAXX(Hit, Transactions[amount_bin])
+			VAR HitCount = MAXX(Hit, [@n])
+			VAR Before = MAXX(Hit, [@through]) - HitCount
+			RETURN
+			    IF(Total > 0, POWER(10, (HitBin + DIVIDE(Target - Before, HitCount)) / 10))
+			```
+		formatString: "R$" #,0.00
+		displayFolder: Volume
+
+	/// Approved divided by attempts, by count.
+	measure 'Approval rate' = DIVIDE([Approved], [Attempts])
+		formatString: 0.00%
+		displayFolder: Approval
+
+	/// Attempts that were not approved.
+	measure 'Declines' = [Attempts] - [Approved]
+		formatString: #,0
+		displayFolder: Approval
+
+	/// Amount of declined attempts: the volume at stake.
+	measure 'Declined value' = CALCULATE(SUM(Transactions[amount]), Transactions[transaction_type] <> "reversal", Transactions[approved] = FALSE())
+		formatString: "R$" #,0.00
+		displayFolder: Approval
+
+	/// A decline reason or family as a share of all declines in the current filters.
+	measure 'Share of declines' = DIVIDE([Declines], CALCULATE([Declines], REMOVEFILTERS('Decline families'), REMOVEFILTERS(Transactions[decline_reason])))
+		formatString: 0.00%
+		displayFolder: Approval
+
+	/// Declines for insufficient balance divided by attempts.
+	measure 'Balance-driven declines' = DIVIDE(CALCULATE([Declines], Transactions[decline_reason] = "insufficient_balance"), [Attempts])
+		formatString: 0.00%
+		displayFolder: Approval
+
+	/// Approved fraudulent attempts divided by approved attempts.
+	measure 'Fraud rate' = DIVIDE(CALCULATE([Approved], Transactions[is_fraud] = TRUE()), [Approved])
+		formatString: 0.000%
+		displayFolder: Fraud
+
+	/// Amount of approved fraudulent attempts.
+	measure 'Fraud amount' = CALCULATE([TPV], Transactions[is_fraud] = TRUE())
+		formatString: "R$" #,0.00
+		displayFolder: Fraud
+
+	/// Fraudulent attempts, approved or declined.
+	measure 'Fraud attempts' = CALCULATE([Attempts], Transactions[is_fraud] = TRUE())
+		formatString: #,0
+		displayFolder: Fraud
+
+	/// P(declined | fraud): declined fraudulent attempts divided by fraudulent attempts.
+	measure 'Fraud blocked' = DIVIDE(CALCULATE([Declines], Transactions[is_fraud] = TRUE()), [Fraud attempts])
+		formatString: 0.00%
+		displayFolder: Fraud
+
+	/// P(fraud | declined): fraudulent declines divided by declines.
+	measure 'Fraud among declines' = DIVIDE(CALCULATE([Declines], Transactions[is_fraud] = TRUE()), [Declines])
+		formatString: 0.00%
+		displayFolder: Fraud
+
+	/// Approved attempts the cardholder contested.
+	measure 'Disputes' = CALCULATE([Approved], Transactions[disputed] = TRUE())
+		formatString: #,0
+		displayFolder: Fraud
+
+	/// Legitimate purchases contested by mistake.
+	measure 'Disputes not fraud' = CALCULATE([Disputes], Transactions[is_fraud] = FALSE())
+		formatString: #,0
+		displayFolder: Fraud
+
+	/// TPV of the period of the same length just before the selected one; blank before the window starts.
+	measure 'TPV previous period' = ```
+			VAR FirstDay = MIN(Calendar[Date])
+			VAR LastDay = MAX(Calendar[Date])
+			VAR Days = INT(LastDay - FirstDay) + 1
+			RETURN
+			    CALCULATE([TPV], REMOVEFILTERS(Calendar), DATESBETWEEN(Calendar[Date], FirstDay - Days, FirstDay - 1))
+			```
+		formatString: "R$" #,0.00
+		displayFolder: Comparison
+
+	/// Approval rate of the period of the same length just before the selected one.
+	measure 'Approval rate previous period' = ```
+			VAR FirstDay = MIN(Calendar[Date])
+			VAR LastDay = MAX(Calendar[Date])
+			VAR Days = INT(LastDay - FirstDay) + 1
+			RETURN
+			    CALCULATE([Approval rate], REMOVEFILTERS(Calendar), DATESBETWEEN(Calendar[Date], FirstDay - Days, FirstDay - 1))
+			```
+		formatString: 0.00%
+		displayFolder: Comparison
+
+	/// Share of TPV in the busiest fifth of establishments, over the whole window: only the wallet filter applies, as on the web.
+	measure 'Top fifth share of TPV' = ```
+			VAR ByEstablishment =
+			    CALCULATETABLE(
+			        ADDCOLUMNS(VALUES(Establishments[id]), "@tpv", [TPV]),
+			        REMOVEFILTERS(Calendar),
+			        REMOVEFILTERS(Networks),
+			        REMOVEFILTERS(Companies)
+			    )
+			VAR WithVolume = FILTER(ByEstablishment, [@tpv] > 0)
+			VAR TopCount = ROUNDUP(COUNTROWS(WithVolume) * 0.2, 0)
+			VAR Top = TOPN(TopCount, WithVolume, [@tpv], DESC)
+			RETURN
+			    DIVIDE(SUMX(Top, [@tpv]), SUMX(WithVolume, [@tpv]))
+			```
+		formatString: 0.00%
+		displayFolder: Where
+
+	column company_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: company_id
+		isHidden
+
+	column establishment_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: establishment_id
+		isHidden
+
+	column wallet_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: wallet_id
+		isHidden
+
+	column modality_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: modality_id
+		isHidden
+
+	column transaction_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+	column amount
+		dataType: decimal
+		formatString: "R$" #,0.00
+		summarizeBy: none
+		sourceColumn: amount
+
+	column date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: date
+
+	column day
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: day
+		isHidden
+
+	column hour
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: hour
+
+	column capture_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: capture_type
+
+	column response_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: response_code
+		isHidden
+
+	column decline_reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: decline_reason
+
+	column approved
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: approved
+
+	column is_fraud
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_fraud
+
+	column fraud_scenario
+		dataType: string
+		summarizeBy: none
+		sourceColumn: fraud_scenario
+
+	column disputed
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: disputed
+
+	column amount_bin
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: amount_bin
+		isHidden
+
+	partition Transactions = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "fact_transactions.parquet")),
+				    Kept = Table.SelectColumns(Source, {"company_id", "establishment_id", "wallet_id", "modality_id", "transaction_type", "amount", "date", "capture_type", "response_code", "decline_reason", "is_fraud", "fraud_scenario", "disputed"}),
+				    Day = Table.AddColumn(Kept, "day", each DateTime.Date([date]), type date),
+				    Hour = Table.AddColumn(Day, "hour", each Time.Hour([date]), Int64.Type),
+				    Approved = Table.AddColumn(Hour, "approved", each [response_code] = "00", type logical),
+				    // Log-spaced amount bins, ten per decade, as analytics/aggregates.sql
+				    AmountBin = Table.AddColumn(Approved, "amount_bin", each Number.RoundDown(Number.Log10([amount]) * 10), Int64.Type)
+				in
+				    AmountBin
+

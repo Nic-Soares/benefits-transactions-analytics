@@ -1,0 +1,22 @@
+/// ISO 8583 response codes.
+table 'Response codes'
+
+	column id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id
+
+	column description
+		dataType: string
+		summarizeBy: none
+		sourceColumn: description
+
+	partition 'Response codes' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "ref_response_codes.parquet")),
+				    Kept = Table.SelectColumns(Source, {"id", "description"})
+				in
+				    Kept
+

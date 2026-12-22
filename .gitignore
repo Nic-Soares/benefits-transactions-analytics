@@ -19,3 +19,7 @@ web/public/data/*
 .idea/
 .vscode/
 .DS_Store
+
+# .NET build output
+tools/*/bin/
+tools/*/obj/

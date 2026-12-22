@@ -1,0 +1,23 @@
+/// Who caused a decline. Same file the web aggregates read: analytics/decline_families.csv.
+table 'Decline families'
+
+	column decline_reason
+		dataType: string
+		summarizeBy: none
+		sourceColumn: decline_reason
+
+	column decline_family
+		dataType: string
+		summarizeBy: none
+		sourceColumn: decline_family
+
+	partition 'Decline families' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(RepoPath & "analytics\decline_families.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"decline_reason", type text}, {"decline_family", type text}})
+				in
+				    Typed
+

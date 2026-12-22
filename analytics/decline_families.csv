@@ -1,0 +1,22 @@
+decline_reason,decline_family
+insufficient_balance,Cardholder
+daily_limit_exceeded,Cardholder
+wrong_pin,Cardholder
+card_inactive,Cardholder
+card_blocked,Cardholder
+card_cancelled,Cardholder
+card_wallet_inactive,Cardholder
+wallet_not_on_card,Cardholder
+cardholder_inactive,Cardholder
+cardholder_terminated,Cardholder
+wallet_not_accepted_at_cnae,Acceptance rules
+no_wallet_for_mcc,Acceptance rules
+mcc_not_accepted_by_brand,Acceptance rules
+establishment_inactive,Establishment
+establishment_suspended,Establishment
+establishment_terminated,Establishment
+terminal_inactive,Establishment
+terminal_maintenance,Establishment
+before_accreditation,Establishment
+before_installation,Establishment
+capture_not_supported,Establishment

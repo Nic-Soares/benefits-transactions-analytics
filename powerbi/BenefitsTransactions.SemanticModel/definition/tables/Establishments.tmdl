@@ -1,0 +1,27 @@
+/// Where cards are used; shown in groups, never by name.
+table Establishments
+
+	column id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+
+	partition Establishments = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "dim_establishments.parquet")),
+				    Kept = Table.SelectColumns(Source, {"id", "category", "state"})
+				in
+				    Kept
+

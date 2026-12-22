@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "BenefitsTransactions"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7c4bc2cc-b714-409a-a9a4-068952f7f68c"
+  }
+}

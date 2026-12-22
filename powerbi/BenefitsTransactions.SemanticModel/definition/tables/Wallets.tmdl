@@ -1,0 +1,27 @@
+/// Wallet types: what each balance can be spent on.
+table Wallets
+
+	column id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id
+
+	column name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	partition Wallets = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "dim_wallets.parquet")),
+				    Kept = Table.SelectColumns(Source, {"id", "name", "category"})
+				in
+				    Kept
+

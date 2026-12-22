@@ -1,0 +1,33 @@
+/// The issuer's proprietary network (OWN) and the card brands.
+table Networks
+
+	column id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: id
+
+	column name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: name
+
+	column type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: type
+
+	column Network
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Network
+
+	partition Networks = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "dim_transaction_modalities.parquet")),
+				    Kept = Table.SelectColumns(Source, {"id", "name", "type"}),
+				    Added = Table.AddColumn(Kept, "Network", each if [type] = "proprietary_network" then "Proprietary" else "Brand", type text)
+				in
+				    Added
+

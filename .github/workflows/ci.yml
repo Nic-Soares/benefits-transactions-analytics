@@ -49,6 +49,14 @@ jobs:
       - name: Power BI theme matches Microsoft's schema
         run: npm run check:theme
 
+      # The semantic model (TMDL) must parse as Power BI parses it
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Power BI model parses
+        run: npm run check:model
+
       # Dataset, aggregates and reference values (.github/actions/build-data)
       - uses: ./.github/actions/build-data
 

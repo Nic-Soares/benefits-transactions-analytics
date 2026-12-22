@@ -1,0 +1,73 @@
+/// Every change of a wallet's balance: credits, purchases, withdrawals, reversals.
+table 'Balance movements'
+
+	/// Monthly credits to wallets, including the pro-rata first credit and the year-end extra.
+	measure 'Credited' = CALCULATE(SUM('Balance movements'[operation_amount]), 'Balance movements'[operation_type] = "credit")
+		formatString: "R$" #,0.00
+		displayFolder: Credit
+
+	/// Net spending from the balance movements: purchases and withdrawals minus reversals.
+	measure 'Wallet spending' = ```
+			CALCULATE(SUM('Balance movements'[operation_amount]), 'Balance movements'[operation_type] IN {"purchase", "withdrawal"})
+			    - CALCULATE(SUM('Balance movements'[operation_amount]), 'Balance movements'[operation_type] = "reversal")
+			```
+		formatString: "R$" #,0.00
+		displayFolder: Credit
+
+	/// Net spending divided by credited.
+	measure 'Credit used' = DIVIDE([Wallet spending], [Credited])
+		formatString: 0.00%
+		displayFolder: Credit
+
+	column card_wallet_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: card_wallet_id
+		isHidden
+
+	column card_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: card_id
+		isHidden
+
+	column wallet_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: wallet_id
+		isHidden
+
+	column operation_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: operation_type
+
+	column operation_amount
+		dataType: decimal
+		formatString: "R$" #,0.00
+		summarizeBy: none
+		sourceColumn: operation_amount
+
+	column operation_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn
+		summarizeBy: none
+		sourceColumn: operation_date
+
+	column day
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: day
+		isHidden
+
+	partition 'Balance movements' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataPath & "fact_balance_movements.parquet")),
+				    Kept = Table.SelectColumns(Source, {"card_wallet_id", "card_id", "wallet_id", "operation_type", "operation_amount", "operation_date"}),
+				    Day = Table.AddColumn(Kept, "day", each DateTime.Date([operation_date]), type date)
+				in
+				    Day
+

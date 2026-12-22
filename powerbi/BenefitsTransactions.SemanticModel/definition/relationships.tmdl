@@ -1,0 +1,52 @@
+relationship 7f83dcc6-1211-58d2-ae5d-895d2437f88a
+	fromColumn: Transactions.day
+	toColumn: Calendar.Date
+
+relationship 1645e574-a8d3-570c-b841-05c8e8b02fbc
+	fromColumn: Transactions.wallet_id
+	toColumn: Wallets.id
+
+relationship 185b29be-29d3-5f05-93f6-65d7d99cad9a
+	fromColumn: Transactions.modality_id
+	toColumn: Networks.id
+
+relationship 0b1a38eb-bf2a-5b96-813d-9a457ad222d2
+	fromColumn: Transactions.company_id
+	toColumn: Companies.id
+
+relationship 36e625ef-71b9-5b19-9d0a-38c0ffeeeaf3
+	fromColumn: Transactions.establishment_id
+	toColumn: Establishments.id
+
+relationship 230da9f8-ed52-5cd9-9542-bfd854055ab7
+	fromColumn: Transactions.decline_reason
+	toColumn: 'Decline families'.decline_reason
+
+relationship 6d81e60f-94ab-5ed0-9d72-7a99b47b8574
+	fromColumn: Transactions.response_code
+	toColumn: 'Response codes'.id
+
+relationship 34a55a9b-8125-5da6-93bb-91f76ff94abc
+	fromColumn: 'Balance movements'.day
+	toColumn: Calendar.Date
+
+relationship 6ef7c1c3-48ab-5e4a-9d40-1be70386342a
+	fromColumn: 'Balance movements'.wallet_id
+	toColumn: Wallets.id
+
+relationship 96d37011-7588-579b-ae5e-2af2cb3915ee
+	fromColumn: 'Balance movements'.card_id
+	toColumn: Cards.id
+
+relationship f2b8133e-8bb5-5e03-8c56-4863fb14eec6
+	fromColumn: Cards.modality_id
+	toColumn: Networks.id
+
+relationship ad187ea4-ce29-5aed-85b2-2fe0dfb4a643
+	fromColumn: Cards.cardholder_id
+	toColumn: Cardholders.id
+
+relationship b5627718-4f68-5a35-9860-b5ee066a0bac
+	fromColumn: Cardholders.company_id
+	toColumn: Companies.id
+

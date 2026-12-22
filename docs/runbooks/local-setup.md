@@ -61,15 +61,28 @@ npm run preview     # serves web/dist/ locally
 
 ## 6. Power BI (Windows)
 
+The semantic model is versioned as TMDL in
+`powerbi/BenefitsTransactions.SemanticModel/`; `npm run check:model` (needs
+the [.NET SDK](https://dotnet.microsoft.com/download)) checks that it parses.
+The report pages are built in Power BI Desktop.
+
 1. Install [Power BI Desktop](https://powerbi.microsoft.com/desktop/) and
    Node.js (`winget install OpenJS.NodeJS.LTS`), clone the repository and run
    `npm install` and `npm run data`.
 2. In Power BI Desktop, under **Options › Preview features**, turn on the
    Power BI Project (`.pbip`) save option, the TMDL model format and the PBIR
    report format, if they are still listed there.
-3. Open `powerbi/*.pbip`. Set the data path parameter to the full path of the
-   repository's `data/` folder and refresh.
-4. Save as `.pbip` only. Commit the files under `powerbi/`; the cache and
+3. The first time, until the report is versioned: open a blank report, **File ›
+   Save as** `powerbi/BenefitsTransactions.pbip` and close Desktop. Desktop
+   creates a `BenefitsTransactions.SemanticModel` folder of its own: restore
+   the versioned one over it (`git checkout -- powerbi/BenefitsTransactions.SemanticModel`)
+   and keep the new `BenefitsTransactions.Report` folder and `.pbip` file.
+4. Open `powerbi/BenefitsTransactions.pbip`. Set the `RepoPath` parameter
+   (**Transform data › Manage parameters**) to the repository's folder, ending
+   in a backslash, and refresh.
+5. Check the measures against `analytics/reference_values/` (the release
+   parity checklist).
+6. Save as `.pbip` only. Commit the files under `powerbi/`; the cache and
    local settings are ignored.
 
 ## 7. Editor

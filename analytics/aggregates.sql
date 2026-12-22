@@ -16,17 +16,20 @@ SELECT
   c.segment,
   e.category,
   e.state,
-  t.response_code = '00' AS approved
+  t.response_code = '00' AS approved,
+  f.decline_family
 FROM 'data/fact_transactions.parquet' t
 JOIN 'data/dim_companies.parquet' c ON c.id = t.company_id
-JOIN 'data/dim_establishments.parquet' e ON e.id = t.establishment_id;
+JOIN 'data/dim_establishments.parquet' e ON e.id = t.establishment_id
+-- Who caused a decline: one mapping for both front ends (docs/report-spec.md)
+LEFT JOIN 'analytics/decline_families.csv' f USING (decline_reason);
 
 -- Overview, Declines, Network, Fraud: counts and amounts by every dimension
 -- those pages split on
 COPY (
   SELECT
     month, wallet_id, modality_id, segment,
-    transaction_type, approved, decline_reason, capture_type,
+    transaction_type, approved, decline_reason, decline_family, capture_type,
     is_fraud, fraud_scenario, disputed,
     count(*)::INTEGER AS transactions,
     sum(amount)::DECIMAL(18, 2) AS amount

@@ -83,6 +83,13 @@ describe("transactions", () => {
     );
   });
 
+  it("every decline has a family (analytics/decline_families.csv)", async () => {
+    const unmapped = (await aggregate("transactions")).filter(
+      (r) => !r.approved && r.decline_family === null,
+    );
+    expect(unmapped.map((r) => r.decline_reason)).toEqual([]);
+  });
+
   it("declines by reason", async () => {
     const declined = (await aggregate("transactions")).filter(
       (r) => !r.approved,
